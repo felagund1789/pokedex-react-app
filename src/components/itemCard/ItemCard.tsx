@@ -31,7 +31,8 @@ const ItemCard = ({ slug }: { slug: string }) => {
   const description = (item.flavor_text_entries?.find((entry) => entry.language.name === language) ??
     item.flavor_text_entries?.find((entry) => entry.language.name === "en"))?.text.replace(/[\n\f\r]+/g, " ");
   const effect = (item.effect_entries?.find((entry) => entry.language.name === language) ??
-    item.effect_entries?.find((entry) => entry.language.name === "en"))?.effect.replace(/[\n\f\r]+/g, " ");
+    item.effect_entries?.find((entry) => entry.language.name === "en"))?.effect;
+  const purchasePrice = item.prices?.[0]?.purchase_price;
 
   return (
     <article className="item-card">
@@ -58,9 +59,21 @@ const ItemCard = ({ slug }: { slug: string }) => {
             ) : "Loading..."}
           </dd>
         </div>
+        {purchasePrice && purchasePrice > 0 && (
+          <div>
+            <dt>Price</dt>
+            <dd>${purchasePrice} ₽</dd>
+          </div>
+        )}
       </dl>
       {description && <p className="item-description">{description}</p>}
-      {effect && <p className="item-effect">{effect}</p>}
+      {effect && (
+        <div className="item-effect">
+        {effect.split("\n").map((line, index) => (
+          <p key={index}>{line.replace(/:/g, "").trim()}</p>
+        ))}
+        </div>
+      )}
     </article>
   );
 };
