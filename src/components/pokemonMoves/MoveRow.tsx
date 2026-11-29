@@ -6,9 +6,10 @@ import usePokemonStore from "../../store";
 interface Props {
   slug: string;
   level?: number;
+  onClick?: () => void;
 }
 
-const MoveRow = ({ slug, level }: Props) => {
+const MoveRow = ({ slug, level, onClick }: Props) => {
   const language = usePokemonStore((state) => state.language);
   const { data } = useMove({ slug });
   const type = data?.type.name ?? "";
@@ -25,6 +26,7 @@ const MoveRow = ({ slug, level }: Props) => {
     <tr
       className="move-row"
       style={{ "--move-color": `var(--type-${type})` } as CSSProperties}
+      onClick={onClick}
     >
       <td className="move-type">
         {type && <img src={icons[type as keyof typeof icons]} alt={type} />}

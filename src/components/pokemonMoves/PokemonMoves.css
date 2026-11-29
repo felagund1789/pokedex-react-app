@@ -75,3 +75,11 @@
 .moves-table .move-level {
   font-weight: bold;
 }
+.moves-table .move-row:hover {
+  cursor: pointer;
+  background-color: color-mix(
+    in srgb,
+    var(--move-color, transparent) 20%,
+    var(--surface-background-color)
+  );
+}

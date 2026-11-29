@@ -1,5 +1,6 @@
 import { MoveElement } from "pokeapi-js-wrapper";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import usePokemonInfo from "../../hooks/usePokemonInfo";
 import MoveRow from "./MoveRow";
 import "./PokemonMoves.css";
@@ -18,6 +19,7 @@ const filterBy = (method: string) => {
 };
 
 const PokemonMoves = ({ slug }: Props) => {
+  const navigate = useNavigate();
   const { pokemon } = usePokemonInfo(slug);
   const [filter, setFilter] = useState("level-up");
 
@@ -80,6 +82,7 @@ const PokemonMoves = ({ slug }: Props) => {
                     key={pokemonMove.move.name}
                     slug={pokemonMove.move.name}
                     level={pokemonMove.level}
+                    onClick={() => navigate(`/moves/?search=${pokemonMove.move.name}`)}
                   />
                 ))}
           </tbody>
