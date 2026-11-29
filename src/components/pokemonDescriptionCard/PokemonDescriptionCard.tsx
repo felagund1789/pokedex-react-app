@@ -66,7 +66,10 @@ const PokemonDescriptionCard = ({ slug }: Props) => {
         </div>
       </div>
       {descriptions.length > 1 && (
-        <div className="pokemon-description-dots">
+        <div
+          className="pokemon-description-dots"
+          onPointerDown={(event) => event.stopPropagation()}
+        >
           {descriptions.map((_, index) => (
             <button
               key={index}
