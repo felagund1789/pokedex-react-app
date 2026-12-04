@@ -59,7 +59,7 @@ function PokemonDetailsPage() {
         animate={{ y: 0, height: "100%", transition: { duration: 0.5 } }}
         exit={{ opacity: 0 }}
       >
-        <PokemonInfoHeaderCard  slug={name} />
+        <PokemonInfoHeaderCard key={name} slug={name} />
         <EvolutionChain slug={name} />
         <PokemonDescriptionCard slug={name} />
         <PokemonInfoDetailsCard  slug={name} />
