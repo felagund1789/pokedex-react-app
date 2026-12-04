@@ -241,7 +241,9 @@ const PokemonList = () => {
             slug={pokemon.name}
             onClick={() => {
               persistListState(visibleCount, window.scrollY);
-              navigate(`/pokemon/${pokemon.name}`);
+              navigate(`/pokemon/${pokemon.name}`, {
+                state: { pokemonList: filteredPokemon.map((item) => item.name) },
+              });
             }}
           />
         ))}
