@@ -25,6 +25,10 @@ const FavoritesPage = () => {
       <PageHeader />
       <main className="types-page">
         <h1>Favorites</h1>
+        <p>
+          Your favorites are stored in this device's local storage. Clearing the site data
+          in your browser will erase them.
+        </p>
         {favorites.length === 0 && <p>No favorite Pokémon yet.</p>}
         <InfiniteScroll
           className="pokemon-list"
