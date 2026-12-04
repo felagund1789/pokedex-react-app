@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 
 const links = [
   { to: "/pokemon", label: "Pokémon" },
+  { to: "/favorites", label: "Favorites" },
   { to: "/types", label: "Types" },
   { to: "/egg-groups", label: "Egg Groups" },
   { to: "/evolution-chains", label: "Evolution Chains" },

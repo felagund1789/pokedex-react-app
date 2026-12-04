@@ -10,6 +10,7 @@ import ItemsPage from "./pages/ItemsPage";
 import EggGroupsPage from "./pages/EggGroupsPage";
 import EggGroupPage from "./pages/EggGroupPage";
 import EvolutionChainsPage from "./pages/EvolutionChainsPage";
+import FavoritesPage from "./pages/FavoritesPage";
 
 const router = createBrowserRouter([
   {
@@ -19,6 +20,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <PokemonPage /> },
       { path: "pokemon", element: <PokemonPage /> },
+      { path: "favorites", element: <FavoritesPage /> },
       { path: "moves", element: <MovesPage /> },
       { path: "items", element: <ItemsPage /> },
       { path: "types", element: <TypesPage /> },
