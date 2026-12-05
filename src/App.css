@@ -91,6 +91,7 @@ body {
 
 .pokemon-details-page {
   background-color: var(--pokemon-color);
+  overflow-x: clip;
 }
 
 :root.dark-theme .pokemon-details-page {
@@ -162,6 +163,30 @@ body {
   background-color: var(--type-water);
 }
 
+.pokemon-details-panels {
+  position: relative;
+  overflow: clip;
+}
+
+.pokemon-details-preview {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  background-color: var(--pokemon-preview-color);
+}
+
+.pokemon-details-preview--previous {
+  left: -100%;
+}
+
+.pokemon-details-preview--next {
+  left: 100%;
+}
+
+:root.dark-theme .pokemon-details-preview {
+  background-color: var(--bg-color);
+}
+
 .pokemon-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -215,6 +240,10 @@ body {
     grid-template-columns: minmax(0, 1fr);
     padding: 0.5rem;
     gap: 0.5rem;
+  }
+
+  .pokemon-details > :not(.pokemon-description-card):not(.pokemon-moves) {
+    touch-action: pan-y pinch-zoom;
   }
 
   .pokemon-details > .pokemon-info-header-card,
