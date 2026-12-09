@@ -80,6 +80,12 @@ const NavigationMenu = () => {
               </Link>
             );
           })}
+          <div className="navigation-sidebar__footer">
+            <span>© {new Date().getFullYear()} Pokédex React App. <br /> Pokémon, Pokémon characters and related marks belong to their respective owners.</span>
+            <a href="https://github.com/felagund1789/pokedex-react-app" target="_blank" rel="noreferrer">
+              GitHub repository
+            </a>
+          </div>
         </nav>
       </>, document.body)}
     </>

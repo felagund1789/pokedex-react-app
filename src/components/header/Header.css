@@ -107,6 +107,25 @@ header.collapsed img {
   background: var(--subtle-background-color);
 }
 
+.navigation-sidebar__footer {
+  margin-top: 2rem;
+  font-size: 0.875rem;
+  color: var(--subtle-text-color);
+}
+
+.navigation-sidebar__footer span {
+  display: block;
+  margin-bottom: 0.5rem;
+  margin-left: 0.5rem;
+}
+
+.navigation-sidebar__footer a {
+  display: block;
+  margin-top: 0.5rem;
+  color: inherit;
+  text-decoration: underline;
+}
+
 @media (max-width: 36rem) {
   .navigation-sidebar {
     width: 100%;
