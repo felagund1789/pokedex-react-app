@@ -21,7 +21,7 @@ const knownFields = new Set([
 
 const label = (name: string) => name.replace(/[-_]/g, " ");
 const gameVersion = (name: string) =>
-      gameVersionGroups[name]?.map((gameVersion) => gameVersions[gameVersion]).join("  ");
+      gameVersionGroups[name]?.map((gameVersion) => gameVersions[gameVersion]).join(" / ");
 
 const EvolutionDetailsCard = ({ details }: Props) => {
   const location = useResourceName(details.location);
@@ -178,11 +178,12 @@ const EvolutionDetailsCard = ({ details }: Props) => {
           </svg>
         </div>
       )}
-      {details.version_group && (<div className="version-group-container">
+      {details.version_group && <span className={`version-group ${details.version_group.name}`}>{gameVersion(details.version_group.name)}</span>}
+      {/* {details.version_group && (<div className="version-group-container">
         {gameVersionGroups[details.version_group.name].map((version) => (
           <span key={version} className={`game-version ${version}`} title={gameVersion(details.version_group!.name)}>&nbsp;</span>
         ))}
-      </div>)}
+      </div>)} */}
       {errors.map((query, index) => <div role="alert" key={index}>Unable to load condition name: {query.error?.message}</div>)}
     </div>
   );
