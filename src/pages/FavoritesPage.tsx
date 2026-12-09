@@ -38,7 +38,11 @@ const FavoritesPage = () => {
           loader={<PokemonCardSkeleton />}
         >
           {visible.map((slug) => (
-            <PokemonCard key={slug} slug={slug} onClick={() => navigate(`/pokemon/${slug}`)} />
+            <PokemonCard
+              key={slug}
+              slug={slug}
+              onClick={() => navigate(`/pokemon/${slug}`, { state: { pokemonList: favorites } })}
+            />
           ))}
         </InfiniteScroll>
       </main>

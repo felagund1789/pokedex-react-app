@@ -1,5 +1,5 @@
 import { Color, getColorSync, getPaletteSync } from "colorthief";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import usePokemonInfo from "./usePokemonInfo";
 
 // This function calculates the perceived brightness of a color using the formula for luminance. 
@@ -20,16 +20,17 @@ const usePokemonColor = ({ slug }: Props) => {
   const imgUrl = pokemonForm?.sprites.other["official-artwork"].front_default ||
                  pokemon?.sprites.other["official-artwork"].front_default;
 
-  useEffect(() => {
-    const storedColor = localStorage.getItem(imgUrl);
+  useLayoutEffect(() => {
+    const storedColor = imgUrl ? localStorage.getItem(imgUrl) : null;
     if (storedColor) {
       setPokemonColor(storedColor);
     } else {
+      setPokemonColor(null);
+      if (!imgUrl) return;
       const img = document.createElement("img");
       img.crossOrigin = "anonymous";
       img.style.display = "none";
-      img.src = imgUrl;
-      img.addEventListener("load", () => {
+      const handleLoad = () => {
         const palette = (getPaletteSync(img) ?? [])
           .filter(c => colorBrightness(c) > 63 && colorBrightness(c) < 224);
 
@@ -41,10 +42,20 @@ const usePokemonColor = ({ slug }: Props) => {
             : palette[0];
 
         const color = selectedColor?.hex() ?? null;
-        localStorage.setItem(imgUrl, color);
+        if (color) localStorage.setItem(imgUrl, color);
         setPokemonColor(color);
         img.remove();
-      });
+      };
+      const handleError = () => {
+        console.error(`Could not load Pokémon artwork for color extraction: ${imgUrl}`);
+      };
+      img.addEventListener("load", handleLoad);
+      img.addEventListener("error", handleError);
+      img.src = imgUrl;
+      return () => {
+        img.removeEventListener("load", handleLoad);
+        img.removeEventListener("error", handleError);
+      };
     }
   }, [imgUrl]);
 

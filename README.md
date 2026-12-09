@@ -23,6 +23,7 @@ The Pokedex React App is a modern web application designed to provide comprehens
 - **Moves**: Search Pokémon moves by name at `/moves` and filter by type and damage class. Search and filters are saved in the URL.
 - **Items**: Browse items at `/items`, search by name, and filter by category and pocket. Search and filters are saved in the URL.
 - **Pokemon Details**: Detailed information about each Pokemon is available, including:
+  - **Mobile navigation**: Swipe left or right to move through the full Pokémon list, filtered results, type results, or favorites list used to open the details page. Adjacent details are preloaded and revealed as you swipe, unless reduced motion is enabled. Swiping stops at either end of the list.
   - **Cries**: Play the current Pokémon's cry when available.
   - **Types**: Displays the Pokemon's types (e.g., grass, fire, water, normal).
   - **Base Experience**: Shows the base experience points gained when a Pokemon is defeated.

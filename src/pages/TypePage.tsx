@@ -78,7 +78,9 @@ const TypeDetails = ({ type, type2 }: { type: PokemonTypeName; type2?: PokemonTy
             <PokemonCard
               key={item.name}
               slug={item.name}
-              onClick={() => navigate(`/pokemon/${item.name}`)}
+              onClick={() => navigate(`/pokemon/${item.name}`, {
+                state: { pokemonList: pokemon.map((entry) => entry.name) },
+              })}
             />
           ))}
         </InfiniteScroll>
