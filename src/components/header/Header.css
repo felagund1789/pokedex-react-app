@@ -107,6 +107,11 @@ header.collapsed img {
   background: var(--subtle-background-color);
 }
 
+.navigation-sidebar hr {
+  color: var(--text-color);
+  border-color: var(--subtle-background-color);
+}
+
 .navigation-sidebar__footer {
   margin-top: 2rem;
   font-size: 0.875rem;
@@ -126,10 +131,24 @@ header.collapsed img {
   text-decoration: underline;
 }
 
+.navigation-sidebar__footer a svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+}
+
+.pokedex-mode-toggle {
+  cursor: pointer;
+}
+
 @media (max-width: 36rem) {
   .navigation-sidebar {
     width: 100%;
     font-size: 2rem;
+  }
+
+  .navigation-sidebar__footer {
+    font-size: 1.5rem;
   }
 
   .navigation-sidebar__heading button {

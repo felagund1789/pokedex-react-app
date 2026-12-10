@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { isFavorite, setFavorite as saveFavorite } from "../../utils/favorites";
-import { isCaught, setCaught } from "../../utils/checklist";
 import usePokemonColor from "../../hooks/usePokemonColor";
 import usePokemonInfo from "../../hooks/usePokemonInfo";
+import usePokemonStore from "../../store";
+import { isCaught, setCaught } from "../../utils/checklist";
+import { isFavorite, setFavorite as saveFavorite } from "../../utils/favorites";
 import Generation from "../generation/Generation";
 import PokemonNumber from "../PokemonNumber";
 import PokemonSpeciesDesignation from "../pokemonSpeciesDesignation/PokemonSpeciesDesignation";
@@ -17,7 +18,7 @@ interface PokemonCardProps {
 const PokemonCard = ({ slug, onClick }: PokemonCardProps) => {
   const [favorite, setFavorite] = useState(() => isFavorite(slug));
   const [caught, setCaughtState] = useState(() => isCaught(slug));
-  const pokedexMode = false;
+  const { pokedexMode } = usePokemonStore();
 
   const {
     pokedexNumber,

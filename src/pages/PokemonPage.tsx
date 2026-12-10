@@ -1,9 +1,9 @@
-import MainHeader from "../components/header/MainHeader";
+import PageHeader from "../components/header/PageHeader";
 import PokemonList from "../components/pokemonList/PokemonList";
 
 const PokemonPage = () => (
   <>
-    <MainHeader />
+    <PageHeader />
     <PokemonList />
   </>
 );
