@@ -31,8 +31,11 @@ type Actions = {
 
 const usePokemonStore = create<State & Actions>((set) => ({
   language: "en",
-  pokedexMode: false,
-  setPokedexMode: (pokedexMode) => set({ pokedexMode }),
+  pokedexMode: localStorage.getItem("_pokedexMode") === "on",
+  setPokedexMode: (pokedexMode) => {
+    localStorage.setItem("_pokedexMode", pokedexMode ? "on" : "off");
+    set({ pokedexMode });
+  },
   setLanguage: (language) => set({ language }),
   pokemonMap: new Map(),
   addPokemonInfo: (slug, pokemonInfo) =>
