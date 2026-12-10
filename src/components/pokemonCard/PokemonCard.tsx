@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { isFavorite, setFavorite as saveFavorite } from "../../utils/favorites";
+import { isCaught, setCaught } from "../../utils/checklist";
 import usePokemonColor from "../../hooks/usePokemonColor";
 import usePokemonInfo from "../../hooks/usePokemonInfo";
 import Generation from "../generation/Generation";
@@ -15,6 +16,9 @@ interface PokemonCardProps {
 
 const PokemonCard = ({ slug, onClick }: PokemonCardProps) => {
   const [favorite, setFavorite] = useState(() => isFavorite(slug));
+  const [caught, setCaughtState] = useState(() => isCaught(slug));
+  const pokedexMode = false;
+
   const {
     pokedexNumber,
     pokemonName,
@@ -39,6 +43,26 @@ const PokemonCard = ({ slug, onClick }: PokemonCardProps) => {
       style={color ? { backgroundColor: color } : undefined}
       onClick={onClick}
     >
+      {pokedexMode && (
+        <button
+        className="pokemon-card-caught"
+        type="button"
+        aria-label={caught ? "Mark as not caught" : "Mark as caught"}
+        title={caught ? "Mark as not caught" : "Mark as caught"}
+        onClick={(e) => {
+          e.stopPropagation();
+          setCaught(slug, !caught);
+          setCaughtState(!caught);
+        }}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          {caught && <path d="M3 12a9 9 0 0 1 18 0H3Z" fill="red"></path>}
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M3 12h18"></path>
+          <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+        </svg>
+      </button>
+      )}
       <button
         className="pokemon-card-favorite"
         type="button"
@@ -76,7 +100,11 @@ const PokemonCard = ({ slug, onClick }: PokemonCardProps) => {
         <PokemonNumber>{pokedexNumber}</PokemonNumber>
         {loading && <div className="image"></div>}
         {!loading && (
-          <img className="image" src={artworkURL} alt={pokemonName} />
+          <img
+            className={`image ${caught ? "" : "uncaught"} ${pokedexMode ? "pokedex-mode" : ""}`}
+            src={artworkURL}
+            alt={pokemonName}
+          />
         )}
       </div>
     </div>

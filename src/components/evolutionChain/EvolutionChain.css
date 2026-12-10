@@ -19,7 +19,8 @@
   max-width: 100%;
   min-width: 0;
 }
-.evolution-chain .pokemon-card-favorite {
+.evolution-chain .pokemon-card-favorite,
+.evolution-chain .pokemon-card-caught {
   display: none;
 }
 @media (max-width: 70rem) {
