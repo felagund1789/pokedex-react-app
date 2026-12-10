@@ -29,7 +29,7 @@ const FavoritesPage = () => {
           Your favorites are stored in this device's local storage. Clearing the site data
           in your browser will erase them.
         </p>
-        {favorites.length === 0 && <p>No favorite Pokémon yet.</p>}
+        {favorites.length === 0 && <p>You have not marked any Pokémon as favorite yet. To add a Pokémon to your favorites, click the heart icon on its card.</p>}
         <InfiniteScroll
           className="pokemon-list"
           dataLength={visible.length}

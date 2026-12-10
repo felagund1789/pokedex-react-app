@@ -11,6 +11,31 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   transform: translateY(0);
   will-change: transform;
+  position: relative;
+}
+.pokemon-card-favorite {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 100%;
+  color: var(--dark-text-color);
+  cursor: pointer;
+}
+@media (max-width: 70rem) {
+  .pokemon-card-favorite {
+    top: auto;
+    right: auto;
+    bottom: 0.5rem;
+    left: 0.5rem;
+  }
 }
 .pokemon-card:hover {
   box-shadow: 0 0 1rem rgba(0, 0, 0, 0.375);

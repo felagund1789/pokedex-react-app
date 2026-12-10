@@ -65,7 +65,7 @@
   margin-bottom: auto;
 }
 
-.pokemon-info-header-card__cry {
+.pokemon-info-header-card__buttons {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -73,9 +73,9 @@
   align-self: flex-end;
 }
 
-.pokemon-info-header-card__cry button {
+.pokemon-info-header-card__buttons button {
   background: rgba(0, 0, 0, 0.25);
-  border: 1px solid currentColor;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -87,7 +87,7 @@
   font: inherit;
 }
 
-.pokemon-info-header-card__cry button:disabled {
+.pokemon-info-header-card__buttons button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }

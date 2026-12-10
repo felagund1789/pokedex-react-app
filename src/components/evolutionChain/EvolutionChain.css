@@ -19,6 +19,9 @@
   max-width: 100%;
   min-width: 0;
 }
+.evolution-chain .pokemon-card-favorite {
+  display: none;
+}
 @media (max-width: 70rem) {
   .evolution-chain .evolution {
     flex-direction: column;
