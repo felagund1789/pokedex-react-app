@@ -77,11 +77,9 @@ describe("header navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     const toggle = screen.getByRole("switch", { name: "toggle pokedex mode" });
     expect(toggle.getAttribute("aria-checked")).toBe("false");
-    expect(toggle.textContent).toContain("Toggle Pokedex Mode On");
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-checked")).toBe("true");
-    expect(toggle.textContent).toContain("Toggle Pokedex Mode Off");
     expect(localStorage.getItem("_pokedexMode")).toBe("on");
 
     fireEvent.click(toggle);

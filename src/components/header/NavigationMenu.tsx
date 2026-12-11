@@ -87,7 +87,7 @@ const NavigationMenu = () => {
           <SwitchToggle
             label={`Toggle Pokedex Mode`}
             accessibleLabel="toggle pokedex mode"
-            checked={pokedexMode}
+            checked={!!pokedexMode}
             onClick={() => setPokedexMode(!pokedexMode)}
           />
           <div className="navigation-sidebar__footer">

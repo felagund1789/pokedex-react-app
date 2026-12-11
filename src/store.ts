@@ -17,21 +17,24 @@ export type PokemonInfo = {
 };
 
 type State = {
-  pokedexMode: boolean;
+  pokedexMode?: boolean;
   language: Language;
   pokemonMap: Map<string, PokemonInfo>;
 };
 
 type Actions = {
   setLanguage: (language: State["language"]) => void;
-  setPokedexMode: (pokedexMode: State["pokedexMode"]) => void;
+  setPokedexMode: (pokedexMode: boolean) => void;
   addPokemonInfo: (slug: string, pokemonInfo: PokemonInfo) => void;
   getPokemonInfo: (slug: string) => PokemonInfo | undefined;
 };
 
 const usePokemonStore = create<State & Actions>((set) => ({
   language: "en",
-  pokedexMode: localStorage.getItem("_pokedexMode") === "on",
+  pokedexMode: (() => {
+    const stored = localStorage.getItem("_pokedexMode");
+    return stored === null ? undefined : stored === "on";
+  })(),
   setPokedexMode: (pokedexMode) => {
     localStorage.setItem("_pokedexMode", pokedexMode ? "on" : "off");
     set({ pokedexMode });
