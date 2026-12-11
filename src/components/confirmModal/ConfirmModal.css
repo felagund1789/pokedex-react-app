@@ -13,7 +13,7 @@
   padding: 1.5rem;
   border-radius: 0.75rem;
   background: var(--bg-color);
-  color: inherit;
+  color: var(--heading-color);
 }
 
 .confirm-modal__heading {
@@ -32,10 +32,10 @@
 
 .confirm-modal__button {
   padding: 0.5rem 1rem;
-  border: 1px solid currentColor;
+  border: 1px solid var(--heading-color);
   border-radius: 0.5rem;
   background: none;
-  color: inherit;
+  color: var(--heading-color);
   font: inherit;
   cursor: pointer;
 }
