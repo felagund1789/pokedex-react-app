@@ -79,6 +79,14 @@ describe("header navigation", () => {
     expect(toggle.getAttribute("aria-checked")).toBe("false");
 
     fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "No" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Yes" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     expect(localStorage.getItem("_pokedexMode")).toBe("on");
 

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import "./ConfirmModal.css";
 
 interface Props {
+  title: string;
   message: string;
   cancelText: string;
   confirmText: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const ConfirmModal = ({
+  title,
   message,
   cancelText,
   confirmText,
@@ -47,6 +49,7 @@ const ConfirmModal = ({
       onClick={handleCancel}
     >
       <div className="confirm-modal__box" onClick={(e) => e.stopPropagation()}>
+        <h4 className="confirm-modal__heading">{title}</h4>
         <p className="confirm-modal__message">{message}</p>
         <div className="confirm-modal__actions">
           <button

@@ -9,7 +9,8 @@ const PokedexModePrompt = () => {
   // Setting pokedexMode closes the modal, so onClose has nothing left to do
   return (
     <ConfirmModal
-      message="Would you like to use the app in Pokédex mode? You'll start with no Pokémon caught and can mark them as caught by clicking them. Choose No to use it as a reference. You can change this anytime from the navigation menu."
+      title="Would you like to use the app in Pokédex mode?"
+      message="Uncaught Pokémon will have a silhouette instead of the Pokémon image, and you can mark them as caught by clicking on the silhouette. Choose No to use it as a reference. You can change this anytime from the navigation menu."
       confirmText="Yes"
       cancelText="No"
       onConfirm={() => setPokedexMode(true)}

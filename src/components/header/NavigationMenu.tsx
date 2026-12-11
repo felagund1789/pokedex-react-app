@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import usePokemonStore from "../../store";
+import ConfirmModal from "../confirmModal/ConfirmModal";
 import SwitchToggle from "./SwitchToggle";
 
 const links = [
@@ -17,6 +18,7 @@ const links = [
 const NavigationMenu = () => {
   const { pokedexMode, setPokedexMode } = usePokemonStore();
   const [open, setOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
@@ -88,7 +90,7 @@ const NavigationMenu = () => {
             label={`Toggle Pokedex Mode`}
             accessibleLabel="toggle pokedex mode"
             checked={!!pokedexMode}
-            onClick={() => setPokedexMode(!pokedexMode)}
+            onClick={() => (pokedexMode ? setPokedexMode(false) : setConfirmOpen(true))}
           />
           <div className="navigation-sidebar__footer">
             <span>© {new Date().getFullYear()} Pokédex React App. <br /> Pokémon, Pokémon characters and related marks belong to their respective owners.</span>
@@ -100,6 +102,16 @@ const NavigationMenu = () => {
             </a>
           </div>
         </nav>
+        {confirmOpen && (
+          <ConfirmModal
+            title="Enable Pokédex mode?"
+            message="Uncaught Pokémon will have a silhouette instead of the Pokémon image, and you can mark them as caught by clicking on the silhouette."
+            confirmText="Yes"
+            cancelText="No"
+            onConfirm={() => setPokedexMode(true)}
+            onClose={() => setConfirmOpen(false)}
+          />
+        )}
       </>, document.body)}
     </>
   );
