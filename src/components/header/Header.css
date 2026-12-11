@@ -137,10 +137,6 @@ header.collapsed img {
   margin-right: 0.5rem;
 }
 
-.pokedex-mode-toggle {
-  cursor: pointer;
-}
-
 @media (max-width: 36rem) {
   .navigation-sidebar {
     width: 100%;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import usePokemonStore from "../../store";
+import SwitchToggle from "./SwitchToggle";
 
 const links = [
   { to: "/pokemon", label: "Pokémon" },
@@ -83,11 +84,12 @@ const NavigationMenu = () => {
             );
           })}
           <hr />
-          <a className="pokedex-mode-toggle" type="button" aria-label="toggle pokedex mode" onClick={() => {
-            setPokedexMode(!pokedexMode);
-          }}>
-            Toggle Pokedex Mode {pokedexMode ? "Off" : "On"}
-          </a>
+          <SwitchToggle
+            label={`Toggle Pokedex Mode`}
+            accessibleLabel="toggle pokedex mode"
+            checked={pokedexMode}
+            onClick={() => setPokedexMode(!pokedexMode)}
+          />
           <div className="navigation-sidebar__footer">
             <span>© {new Date().getFullYear()} Pokédex React App. <br /> Pokémon, Pokémon characters and related marks belong to their respective owners.</span>
             <a href="https://github.com/felagund1789/pokedex-react-app" target="_blank" rel="noreferrer">

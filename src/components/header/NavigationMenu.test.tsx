@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import usePokemonStore from "../../store";
 import MainHeader from "./MainHeader";
 import PageHeader from "./PageHeader";
 
@@ -68,6 +69,24 @@ describe("header navigation", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("navigation", { name: "Main navigation" })).toBeNull();
     expect(document.activeElement).toBe(toggle);
+  });
+
+  it("toggles and persists Pokédex mode in both directions", () => {
+    usePokemonStore.getState().setPokedexMode(false);
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    const toggle = screen.getByRole("switch", { name: "toggle pokedex mode" });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(toggle.textContent).toContain("Toggle Pokedex Mode On");
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-checked")).toBe("true");
+    expect(toggle.textContent).toContain("Toggle Pokedex Mode Off");
+    expect(localStorage.getItem("_pokedexMode")).toBe("on");
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(localStorage.getItem("_pokedexMode")).toBe("off");
   });
 
   it("renders the overlay outside the header and closes it from the backdrop", () => {
