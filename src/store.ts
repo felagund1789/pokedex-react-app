@@ -32,16 +32,24 @@ type Actions = {
   removeFavorite: (slug: string) => void;
   isFavorite: (slug: string) => boolean;
   getFavorites: () => Set<string>;
+  caught: Set<string>;
+  addCaught: (slug: string) => void;
+  removeCaught: (slug: string) => void;
+  isCaught: (slug: string) => boolean;
 };
+
+const FAVORITES_KEY = "_favorites";
+const CAUGHT_KEY = "_caught";
+const POKEDEX_MODE_KEY = "_pokedexMode";
 
 const usePokemonStore = create<State & Actions>((set) => ({
   language: "en",
   pokedexMode: (() => {
-    const stored = localStorage.getItem("_pokedexMode");
+    const stored = localStorage.getItem(POKEDEX_MODE_KEY);
     return stored === null ? undefined : stored === "on";
   })(),
   setPokedexMode: (pokedexMode) => {
-    localStorage.setItem("_pokedexMode", pokedexMode ? "on" : "off");
+    localStorage.setItem(POKEDEX_MODE_KEY, pokedexMode ? "on" : "off");
     set({ pokedexMode });
   },
   setLanguage: (language) => set({ language }),
@@ -54,25 +62,44 @@ const usePokemonStore = create<State & Actions>((set) => ({
     }),
   getPokemonInfo: (slug): PokemonInfo | undefined => usePokemonStore.getState().pokemonMap.get(slug),
   favorites: (() => {
-    const stored = localStorage.getItem("_favorites");
+    const stored = localStorage.getItem(FAVORITES_KEY);
     return stored ? new Set(JSON.parse(stored)) : new Set();
   })(),
   addFavorite: (slug) =>
     set((state) => {
       const favorites = new Set(state.favorites);
       favorites.add(slug);
-      localStorage.setItem("_favorites", JSON.stringify(Array.from(favorites)));
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(favorites)));
       return { favorites };
     }),
   removeFavorite: (slug) =>
     set((state) => {
       const favorites = new Set(state.favorites);
       favorites.delete(slug);
-      localStorage.setItem("_favorites", JSON.stringify(Array.from(favorites)));
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(favorites)));
       return { favorites };
     }),
   isFavorite: (slug): boolean => usePokemonStore.getState().favorites.has(slug),
   getFavorites: (): Set<string> => usePokemonStore.getState().favorites,
+  caught: (() => {
+    const stored = localStorage.getItem(CAUGHT_KEY);
+    return stored ? new Set(JSON.parse(stored)) : new Set();
+  })(),
+  addCaught: (slug) =>
+    set((state) => {
+      const caught = new Set(state.caught);
+      caught.add(slug);
+      localStorage.setItem(CAUGHT_KEY, JSON.stringify(Array.from(caught)));
+      return { caught };
+    }),
+  removeCaught: (slug) =>
+    set((state) => {
+      const caught = new Set(state.caught);
+      caught.delete(slug);
+      localStorage.setItem(CAUGHT_KEY, JSON.stringify(Array.from(caught)));
+      return { caught };
+    }),
+  isCaught: (slug): boolean => usePokemonStore.getState().caught.has(slug),
 }));
 
 export default usePokemonStore;

@@ -1,8 +1,6 @@
-import { useState } from "react";
 import usePokemonColor from "../../hooks/usePokemonColor";
 import usePokemonInfo from "../../hooks/usePokemonInfo";
 import usePokemonStore from "../../store";
-import { isCaught, setCaught } from "../../utils/checklist";
 import Generation from "../generation/Generation";
 import PokemonNumber from "../PokemonNumber";
 import PokemonSpeciesDesignation from "../pokemonSpeciesDesignation/PokemonSpeciesDesignation";
@@ -15,14 +13,24 @@ interface PokemonCardProps {
 }
 
 const PokemonCard = ({ slug, onClick }: PokemonCardProps) => {
-  const [caught, setCaughtState] = useState(() => isCaught(slug));
-  const { pokedexMode, isFavorite, addFavorite, removeFavorite } = usePokemonStore();
+  const {
+    pokedexMode,
+    isFavorite,
+    addFavorite,
+    removeFavorite,
+    isCaught,
+    addCaught,
+    removeCaught
+  } = usePokemonStore();
 
   const toggleCaught = (event: React.MouseEvent<HTMLImageElement>) => {
     if (pokedexMode) {
       event.stopPropagation();
-      setCaught(slug, !caught);
-      setCaughtState(!caught);
+      if (isCaught(slug)) {
+        removeCaught(slug);
+      } else {
+        addCaught(slug);
+      }
     }
   };
 
@@ -91,7 +99,7 @@ const PokemonCard = ({ slug, onClick }: PokemonCardProps) => {
         {loading && <div className="image"></div>}
         {!loading && (
           <img
-            className={`image ${caught ? "" : "uncaught"} ${pokedexMode ? "pokedex-mode" : ""}`}
+            className={`image ${isCaught(slug) ? "" : "uncaught"} ${pokedexMode ? "pokedex-mode" : ""}`}
             src={artworkURL}
             alt={pokemonName}
             onClick={toggleCaught}
