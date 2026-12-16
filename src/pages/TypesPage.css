@@ -20,6 +20,11 @@
   height: 4rem;
 }
 
+.types-page .pokemon-card .pokemon-image-background .image.uncaught.pokedex-mode {
+  filter: none !important;
+}
+
+
 @media (max-width: 36rem) {
   .types-grid .pokemon-type {
     font-size: 2rem;
