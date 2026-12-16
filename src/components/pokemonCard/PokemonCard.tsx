@@ -10,11 +10,11 @@ import "./PokemonCard.css";
 interface PokemonCardProps {
   slug: string;
   onClick?: () => void;
+  pokedexMode?: boolean;
 }
 
-const PokemonCard = ({ slug, onClick }: PokemonCardProps) => {
+const PokemonCard = ({ slug, onClick, pokedexMode }: PokemonCardProps) => {
   const {
-    pokedexMode,
     isFavorite,
     addFavorite,
     removeFavorite,
@@ -99,7 +99,7 @@ const PokemonCard = ({ slug, onClick }: PokemonCardProps) => {
         {loading && <div className="image"></div>}
         {!loading && (
           <img
-            className={`image ${isCaught(slug) ? "" : "uncaught"} ${pokedexMode ? "pokedex-mode" : ""}`}
+            className={`image ${isCaught(slug) ? "" : "uncaught"} ${pokedexMode === true ? "pokedex-mode" : ""}`}
             src={artworkURL}
             alt={pokemonName}
             onClick={toggleCaught}

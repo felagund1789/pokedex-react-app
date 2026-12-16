@@ -3,7 +3,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import types from "../../assets/types";
 import usePokemonList from "../../hooks/usePokemonList";
-import { generations, Generation, PokemonTypeName } from "../../store";
+import usePokemonStore, { Generation, generations, PokemonTypeName } from "../../store";
 import Loading from "../loading/Loading";
 import PokemonCard from "../pokemonCard/PokemonCard";
 import PokemonCardSkeleton from "../pokemonCard/PokemonCardSkeleton";
@@ -56,6 +56,7 @@ const PokemonList = () => {
   const savedListStateRef = useRef<SavedListState | null>(readSavedListState());
   const previousFilterKeyRef = useRef(filterKey);
   const hasRestoredScrollRef = useRef(false);
+  const { pokedexMode } = usePokemonStore();
   const [visibleCount, setVisibleCount] = useState(() => {
     const savedState = savedListStateRef.current;
 
@@ -239,6 +240,7 @@ const PokemonList = () => {
           <PokemonCard
             key={pokemon.name}
             slug={pokemon.name}
+            pokedexMode={pokedexMode}
             onClick={() => {
               persistListState(visibleCount, window.scrollY);
               navigate(`/pokemon/${pokemon.name}`, {
