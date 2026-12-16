@@ -20,6 +20,7 @@ type State = {
   pokedexMode?: boolean;
   language: Language;
   pokemonMap: Map<string, PokemonInfo>;
+  favorites: Set<string>;
 };
 
 type Actions = {
@@ -27,6 +28,10 @@ type Actions = {
   setPokedexMode: (pokedexMode: boolean) => void;
   addPokemonInfo: (slug: string, pokemonInfo: PokemonInfo) => void;
   getPokemonInfo: (slug: string) => PokemonInfo | undefined;
+  addFavorite: (slug: string) => void;
+  removeFavorite: (slug: string) => void;
+  isFavorite: (slug: string) => boolean;
+  getFavorites: () => Set<string>;
 };
 
 const usePokemonStore = create<State & Actions>((set) => ({
@@ -48,6 +53,26 @@ const usePokemonStore = create<State & Actions>((set) => ({
       return { pokemonMap };
     }),
   getPokemonInfo: (slug): PokemonInfo | undefined => usePokemonStore.getState().pokemonMap.get(slug),
+  favorites: (() => {
+    const stored = localStorage.getItem("_favorites");
+    return stored ? new Set(JSON.parse(stored)) : new Set();
+  })(),
+  addFavorite: (slug) =>
+    set((state) => {
+      const favorites = new Set(state.favorites);
+      favorites.add(slug);
+      localStorage.setItem("_favorites", JSON.stringify(Array.from(favorites)));
+      return { favorites };
+    }),
+  removeFavorite: (slug) =>
+    set((state) => {
+      const favorites = new Set(state.favorites);
+      favorites.delete(slug);
+      localStorage.setItem("_favorites", JSON.stringify(Array.from(favorites)));
+      return { favorites };
+    }),
+  isFavorite: (slug): boolean => usePokemonStore.getState().favorites.has(slug),
+  getFavorites: (): Set<string> => usePokemonStore.getState().favorites,
 }));
 
 export default usePokemonStore;

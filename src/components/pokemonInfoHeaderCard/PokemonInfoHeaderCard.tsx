@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import usePokemonColor from "../../hooks/usePokemonColor";
 import usePokemonInfo from "../../hooks/usePokemonInfo";
-import { isFavorite, setFavorite as saveFavorite } from "../../utils/favorites";
+import usePokemonStore from "../../store";
 import PokemonImageModal from "../pokemonImageModal/PokemonImageModal";
 import PokemonNumber from "../PokemonNumber";
 import PokemonSpeciesDesignation from "../pokemonSpeciesDesignation/PokemonSpeciesDesignation";
@@ -25,7 +25,7 @@ const PokemonInfoHeaderCard = ({ slug }: Props) => {
     artworkURL
   } = usePokemonInfo(slug);
 
-  const [favorite, setFavorite] = useState(() => isFavorite(slug));
+  const { isFavorite, addFavorite, removeFavorite } = usePokemonStore();
 
   const [isZoomed, setIsZoomed] = useState(false);
   const [failedCry, setFailedCry] = useState<string | null>(null);
@@ -51,9 +51,11 @@ const PokemonInfoHeaderCard = ({ slug }: Props) => {
   };
 
   const toggleFavorite = () => {
-    const newValue = !favorite;
-    saveFavorite(slug, newValue);
-    setFavorite(newValue);
+    if (isFavorite(slug)) {
+      removeFavorite(slug);
+    } else {
+      addFavorite(slug);
+    }
   };
 
   return (
@@ -89,11 +91,11 @@ const PokemonInfoHeaderCard = ({ slug }: Props) => {
           <div className="pokemon-info-header-card__buttons">
             <button 
               type="button"
-              aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
-              title={favorite ? "Remove from favorites" : "Add to favorites"}
+              aria-label={isFavorite(slug) ? "Remove from favorites" : "Add to favorites"}
+              title={isFavorite(slug) ? "Remove from favorites" : "Add to favorites"}
               onClick={toggleFavorite}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill={favorite ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill={isFavorite(slug) ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
               </svg>
             </button>

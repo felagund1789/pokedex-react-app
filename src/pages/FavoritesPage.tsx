@@ -5,16 +5,17 @@ import PageHeader from "../components/header/PageHeader";
 import PokemonCard from "../components/pokemonCard/PokemonCard";
 import PokemonCardSkeleton from "../components/pokemonCard/PokemonCardSkeleton";
 import "../components/pokemonList/PokemonList.css";
-import { getFavorites } from "../utils/favorites";
+import usePokemonStore from "../store";
 import "./TypesPage.css";
 
 const PAGE_SIZE = 20;
 
 const FavoritesPage = () => {
+  const { favorites } = usePokemonStore();
   const navigate = useNavigate();
-  const [favorites] = useState(getFavorites);
+  const allFavorites = new Array(...favorites);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const visible = favorites.slice(0, visibleCount);
+  const visible = allFavorites.slice(0, visibleCount);
 
   useEffect(() => {
     document.title = "Pokédex | Favorites";
@@ -29,11 +30,11 @@ const FavoritesPage = () => {
           Your favorites are stored in this device's local storage. Clearing the site data
           in your browser will erase them.
         </p>
-        {favorites.length === 0 && <p>You have not marked any Pokémon as favorite yet. To add a Pokémon to your favorites, click the heart icon on its card.</p>}
+        {allFavorites.length === 0 && <p>You have not marked any Pokémon as favorite yet. To add a Pokémon to your favorites, click the heart icon on its card.</p>}
         <InfiniteScroll
           className="pokemon-list"
           dataLength={visible.length}
-          hasMore={visible.length < favorites.length}
+          hasMore={visible.length < allFavorites.length}
           next={() => setVisibleCount((count) => count + PAGE_SIZE)}
           loader={<PokemonCardSkeleton />}
         >
@@ -41,7 +42,7 @@ const FavoritesPage = () => {
             <PokemonCard
               key={slug}
               slug={slug}
-              onClick={() => navigate(`/pokemon/${slug}`, { state: { pokemonList: favorites } })}
+              onClick={() => navigate(`/pokemon/${slug}`, { state: { pokemonList: allFavorites } })}
             />
           ))}
         </InfiniteScroll>
