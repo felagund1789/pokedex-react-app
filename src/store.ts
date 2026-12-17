@@ -6,7 +6,7 @@ export type Generation = "I" | "II" | "III" | "IV" | "V" | "VI" | "VII" | "VIII"
 export type PokemonTypeName = keyof typeof types;
 export const generations: Generation[] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 
-type Language = "ja" | "ja-Hrkt" | "ko" | "fr" | "de" | "es" | "it" | "en" | "zh-Hans" | "zh-Hant";
+export type Language = "ja" | "ja-Hrkt" | "ko" | "fr" | "de" | "es" | "it" | "en" | "zh-Hans" | "zh-Hant";
 
 export type PokemonInfo = {
   pokemonForm: PokemonForm;
@@ -41,9 +41,13 @@ type Actions = {
 const FAVORITES_KEY = "_favorites";
 const CAUGHT_KEY = "_caught";
 const POKEDEX_MODE_KEY = "_pokedexMode";
+const LANGUAGE_KEY = "_language";
 
 const usePokemonStore = create<State & Actions>((set) => ({
-  language: "en",
+  language: (() => {
+    const stored = localStorage.getItem(LANGUAGE_KEY);
+    return stored === null ? "en" : (stored as Language);
+  })(),
   pokedexMode: (() => {
     const stored = localStorage.getItem(POKEDEX_MODE_KEY);
     return stored === null ? undefined : stored === "on";
@@ -52,7 +56,10 @@ const usePokemonStore = create<State & Actions>((set) => ({
     localStorage.setItem(POKEDEX_MODE_KEY, pokedexMode ? "on" : "off");
     set({ pokedexMode });
   },
-  setLanguage: (language) => set({ language }),
+  setLanguage: (language) => {
+    localStorage.setItem(LANGUAGE_KEY, language);
+    set({ language });
+  },
   pokemonMap: new Map(),
   addPokemonInfo: (slug, pokemonInfo) =>
     set((state) => {
