@@ -8,6 +8,7 @@
   margin: 0;
   font-size: 0.875rem;
   color: var(--pokemon-number-color);
+  transform: translateY(0.5rem);
 }  
 
 .pokemon-card .pokemon-image-background .pokemon-number--status,

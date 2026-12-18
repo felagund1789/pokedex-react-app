@@ -27,6 +27,7 @@
 
 .pokemon-description-slide p {
   margin: 0;
+  padding: 0 1rem;
   text-align: justify;
 }
 
