@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { gameVersions } from "../../assets/gameVersions";
 import usePointerDrag from "../../hooks/usePointerDrag";
 import usePokemonDescription from "../../hooks/usePokemonDescription";
 import usePokemonInfo from "../../hooks/usePokemonInfo";
 import useWheelScroll from "../../hooks/useWheelScroll";
+import usePokemonStore from "../../store";
 import "./PokemonDescriptionCard.css";
 
 interface Props {
@@ -14,15 +16,17 @@ const clamp = (value: number, min: number, max: number) =>
 
 const PokemonDescriptionCard = ({ slug }: Props) => {
   const { pokemonSpecies } = usePokemonInfo(slug);
+  const language = usePokemonStore((state) => state.language);
+  const gameVersionGroup = usePokemonStore((state) => state.gameVersionGroup);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  const descriptions = usePokemonDescription({ species: pokemonSpecies });
+  const { descriptions, isLoading, error, refetch } = usePokemonDescription({ species: pokemonSpecies });
 
   useEffect(() => {
     setActiveIndex(0);
-  }, [slug]);
+  }, [slug, language, gameVersionGroup]);
 
   const goTo = (index: number) => {
     setActiveIndex(clamp(index, 0, Math.max(descriptions.length - 1, 0)));
@@ -59,12 +63,15 @@ const PokemonDescriptionCard = ({ slug }: Props) => {
           }}
         >
           {descriptions.map((description, index) => (
-            <p key={index} className="pokemon-description-slide">
-              {description}
-            </p>
+            <div key={`${description.version}-${index}`} className="pokemon-description-slide">
+              <p>{description.text}</p>
+              <small>{gameVersions[description.version] ?? description.version}</small>
+            </div>
           ))}
         </div>
       </div>
+      {gameVersionGroup && isLoading && <p role="status">Loading descriptions...</p>}
+      {error && <p role="alert">Could not load game version. <button type="button" onClick={() => void refetch()}>Retry</button></p>}
       {descriptions.length > 1 && (
         <div
           className="pokemon-description-dots"

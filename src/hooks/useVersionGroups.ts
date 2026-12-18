@@ -9,6 +9,9 @@ const versionGroupQuery = (name: string) => ({
   staleTime: 24 * 60 * 60 * 1000,
 });
 
+export const useVersionGroup = (name: string) =>
+  useQuery({ ...versionGroupQuery(name), enabled: !!name });
+
 export const useVersionGroupPokedexes = (gameVersionGroup: string) => {
   const queryClient = useQueryClient();
   const setPokedexes = usePokemonStore((state) => state.setPokedexes);

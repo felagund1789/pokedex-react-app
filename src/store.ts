@@ -58,7 +58,7 @@ const usePokemonStore = create<State & Actions>((set, get) => ({
   })(),
   gameVersionGroup: localStorage.getItem(GAME_VERSION_GROUP_KEY) ?? "",
   pokedexes: [],
-  selectedPokedex: localStorage.getItem(SELECTED_POKEDEX_KEY) ?? "",
+  selectedPokedex: localStorage.getItem(SELECTED_POKEDEX_KEY) ?? "national",
   pokedexMode: (() => {
     const stored = localStorage.getItem(POKEDEX_MODE_KEY);
     return stored === null ? undefined : stored === "on";
@@ -75,7 +75,7 @@ const usePokemonStore = create<State & Actions>((set, get) => ({
     if (get().gameVersionGroup === gameVersionGroup) return;
     localStorage.setItem(GAME_VERSION_GROUP_KEY, gameVersionGroup);
     localStorage.removeItem(SELECTED_POKEDEX_KEY);
-    set({ gameVersionGroup, pokedexes: [], selectedPokedex: "" });
+    set({ gameVersionGroup, pokedexes: [], selectedPokedex: "national" });
   },
   setPokedexes: (gameVersionGroup, pokedexes) => {
     if (get().gameVersionGroup !== gameVersionGroup) return;
