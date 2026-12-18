@@ -106,6 +106,7 @@ describe("header navigation", () => {
 
     fireEvent.click(toggle);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByRole("dialog").parentElement).toBe(document.body);
     fireEvent.click(screen.getByRole("button", { name: "No" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(toggle.getAttribute("aria-checked")).toBe("false");
