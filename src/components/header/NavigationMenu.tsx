@@ -1,6 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
+import { gameVersionGroups, gameVersions } from "../../assets/gameVersions";
+import pokedex from "../../services/pokedexService";
 import usePokemonStore from "../../store";
 import ConfirmModal from "../confirmModal/ConfirmModal";
 import SwitchToggle from "./SwitchToggle";
@@ -15,12 +18,23 @@ const links = [
   { to: "/items", label: "Items" },
 ];
 
+const versionGroupLabel = (name: string) =>
+  gameVersionGroups[name]?.map((version) => gameVersions[version] ?? version).join(" / ")
+  ?? name.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+
 const NavigationMenu = () => {
-  const { pokedexMode, setPokedexMode } = usePokemonStore();
+  const { pokedexMode, setPokedexMode, gameVersionGroup, setGameVersionGroup } = usePokemonStore();
   const [open, setOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
+  const { data: versionGroups, isLoading, error, refetch } = useQuery({
+    queryKey: ["version-groups"],
+    queryFn: () => pokedex.getVersionGroupsList({ offset: 0, limit: 10000 }),
+    enabled: open,
+    staleTime: 24 * 60 * 60 * 1000,
+  });
+  const savedGroupMissing = gameVersionGroup && !versionGroups?.results.some(({ name }) => name === gameVersionGroup);
 
   useEffect(() => {
     setOpen(false);
@@ -86,6 +100,25 @@ const NavigationMenu = () => {
             );
           })}
           <hr />
+          <div className="navigation-sidebar__version">
+            <label htmlFor="game-version-group">Game version</label>
+            <select
+              id="game-version-group"
+              value={gameVersionGroup}
+              onChange={(event) => setGameVersionGroup(event.currentTarget.value)}
+              aria-describedby="game-version-note"
+            >
+              <option value="">All versions</option>
+              {savedGroupMissing && <option value={gameVersionGroup}>{versionGroupLabel(gameVersionGroup)}</option>}
+              {versionGroups?.results.map(({ name }) => (
+                <option key={name} value={name}>{versionGroupLabel(name)}</option>
+              ))}
+            </select>
+            {isLoading && <p role="status">Loading game versions...</p>}
+            {error && <p role="alert">Could not load game versions. <button type="button" onClick={() => void refetch()}>Retry</button></p>}
+            {versionGroups && savedGroupMissing && <p>Saved game version is unavailable.</p>}
+            <p id="game-version-note">Version filtering is not available yet.</p>
+          </div>
           <SwitchToggle
             label={`Toggle Pokedex Mode`}
             accessibleLabel="toggle pokedex mode"

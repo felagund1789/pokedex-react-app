@@ -112,6 +112,32 @@ header.collapsed img {
   border-color: var(--subtle-background-color);
 }
 
+.navigation-sidebar__version {
+  padding: 0.75rem;
+}
+
+.navigation-sidebar__version label,
+.navigation-sidebar__version select {
+  display: block;
+}
+
+.navigation-sidebar__version select {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: var(--bg-color);
+  color: inherit;
+  font: inherit;
+}
+
+.navigation-sidebar__version p {
+  margin: 0.5rem 0 0;
+  color: var(--subtle-text-color);
+  font-size: 0.875em;
+}
+
 .navigation-sidebar__footer {
   margin-top: 2rem;
   font-size: 0.875rem;

@@ -19,12 +19,14 @@ export type PokemonInfo = {
 type State = {
   pokedexMode?: boolean;
   language: Language;
+  gameVersionGroup: string;
   pokemonMap: Map<string, PokemonInfo>;
   favorites: Set<string>;
 };
 
 type Actions = {
   setLanguage: (language: State["language"]) => void;
+  setGameVersionGroup: (gameVersionGroup: string) => void;
   setPokedexMode: (pokedexMode: boolean) => void;
   addPokemonInfo: (slug: string, pokemonInfo: PokemonInfo) => void;
   getPokemonInfo: (slug: string) => PokemonInfo | undefined;
@@ -42,12 +44,14 @@ const FAVORITES_KEY = "_favorites";
 const CAUGHT_KEY = "_caught";
 const POKEDEX_MODE_KEY = "_pokedexMode";
 const LANGUAGE_KEY = "_language";
+const GAME_VERSION_GROUP_KEY = "_gameVersionGroup";
 
 const usePokemonStore = create<State & Actions>((set) => ({
   language: (() => {
     const stored = localStorage.getItem(LANGUAGE_KEY);
     return stored === null ? "en" : (stored as Language);
   })(),
+  gameVersionGroup: localStorage.getItem(GAME_VERSION_GROUP_KEY) ?? "",
   pokedexMode: (() => {
     const stored = localStorage.getItem(POKEDEX_MODE_KEY);
     return stored === null ? undefined : stored === "on";
@@ -59,6 +63,10 @@ const usePokemonStore = create<State & Actions>((set) => ({
   setLanguage: (language) => {
     localStorage.setItem(LANGUAGE_KEY, language);
     set({ language });
+  },
+  setGameVersionGroup: (gameVersionGroup) => {
+    localStorage.setItem(GAME_VERSION_GROUP_KEY, gameVersionGroup);
+    set({ gameVersionGroup });
   },
   pokemonMap: new Map(),
   addPokemonInfo: (slug, pokemonInfo) =>
