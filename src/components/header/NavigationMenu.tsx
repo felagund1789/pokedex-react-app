@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import GameVersionSelector from "./GameVersionSelector";
@@ -19,6 +19,14 @@ const NavigationMenu = () => {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    if (window.history.state?.navigationMenuOpen) {
+      window.history.back();
+    }
+    buttonRef.current?.focus();
+  }, []);
+
   useEffect(() => {
     setOpen(false);
   }, [location]);
@@ -26,15 +34,31 @@ const NavigationMenu = () => {
   useEffect(() => {
     if (!open) return;
 
+    const state = window.history.state;
+    window.history.pushState(
+      { ...(state && typeof state === "object" ? state : {}), navigationMenuOpen: true },
+      "",
+      window.location.href,
+    );
+    const handlePopState = () => {
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
+        closeMenu();
       }
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
+  }, [open, closeMenu]);
 
   return (
     <>
@@ -52,17 +76,11 @@ const NavigationMenu = () => {
         </svg>
       </button>
       {createPortal(<>
-        {open && <div className="navigation-backdrop" aria-hidden="true" onClick={() => {
-          setOpen(false);
-          buttonRef.current?.focus();
-        }} />}
+        {open && <div className="navigation-backdrop" aria-hidden="true" onClick={closeMenu} />}
         <nav id="main-navigation" className="navigation-sidebar" aria-label="Main navigation" hidden={!open}>
           <div className="navigation-sidebar__heading">
             <span>Navigation</span>
-            <button type="button" aria-label="Close navigation menu" onClick={() => {
-              setOpen(false);
-              buttonRef.current?.focus();
-            }}>
+            <button type="button" aria-label="Close navigation menu" onClick={closeMenu}>
               &times;
             </button>
           </div>

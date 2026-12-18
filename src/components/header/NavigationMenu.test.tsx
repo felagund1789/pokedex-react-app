@@ -97,6 +97,17 @@ describe("header navigation", () => {
     expect(document.activeElement).toBe(toggle);
   });
 
+  it("closes when browser back is pressed and restores focus", () => {
+    renderPage("/");
+    const toggle = screen.getByRole("button", { name: "Open navigation menu" });
+    const previousHistoryState = window.history.state;
+    fireEvent.click(toggle);
+    fireEvent.popState(window, { state: previousHistoryState });
+    expect(screen.queryByRole("navigation", { name: "Main navigation" })).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+    window.history.replaceState(previousHistoryState, "", window.location.href);
+  });
+
   it("toggles and persists Pokédex mode in both directions", () => {
     usePokemonStore.getState().setPokedexMode(false);
     renderPage("/");
