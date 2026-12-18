@@ -12,7 +12,7 @@ const versionGroupQuery = (name: string) => ({
 export const useVersionGroupPokedexes = (gameVersionGroup: string) => {
   const queryClient = useQueryClient();
   const setPokedexes = usePokemonStore((state) => state.setPokedexes);
-  const { data: loadedPokedexes } = useQuery({
+  const query = useQuery({
     queryKey: ["version-group-pokedexes", gameVersionGroup],
     queryFn: async () => {
       const versionGroup = await queryClient.fetchQuery(versionGroupQuery(gameVersionGroup));
@@ -23,8 +23,10 @@ export const useVersionGroupPokedexes = (gameVersionGroup: string) => {
   });
 
   useEffect(() => {
-    if (loadedPokedexes) setPokedexes(gameVersionGroup, loadedPokedexes);
-  }, [gameVersionGroup, loadedPokedexes, setPokedexes]);
+    if (query.data) setPokedexes(gameVersionGroup, query.data);
+  }, [gameVersionGroup, query.data, setPokedexes]);
+
+  return query;
 };
 
 const useVersionGroups = (enabled: boolean) => {

@@ -20,7 +20,6 @@ const GameVersionSelector = ({ open }: { open: boolean }) => {
         id="game-version-group"
         value={gameVersionGroup}
         onChange={(event) => setGameVersionGroup(event.currentTarget.value)}
-        aria-describedby="game-version-note"
       >
         <option value="">All versions</option>
         {savedGroupMissing && <option value={gameVersionGroup}>{versionGroupLabel(gameVersionGroup)}</option>}
@@ -42,7 +41,6 @@ const GameVersionSelector = ({ open }: { open: boolean }) => {
           </select>
         </>
       )}
-      <p id="game-version-note">Version filtering is not available yet.</p>
     </div>
   );
 };

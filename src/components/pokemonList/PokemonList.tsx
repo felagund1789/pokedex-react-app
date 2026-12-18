@@ -52,11 +52,11 @@ const PokemonList = () => {
   const generationParam = searchParams.get("generation");
   const selectedType = isValidType(typeParam) ? typeParam : undefined;
   const selectedGeneration = isValidGeneration(generationParam) ? generationParam : undefined;
-  const filterKey = `${searchText}|${selectedType ?? ""}|${selectedGeneration ?? ""}`;
+  const { pokedexMode, gameVersionGroup, selectedPokedex } = usePokemonStore();
+  const filterKey = `${searchText}|${selectedType ?? ""}|${selectedGeneration ?? ""}|${gameVersionGroup}|${selectedPokedex}`;
   const savedListStateRef = useRef<SavedListState | null>(readSavedListState());
   const previousFilterKeyRef = useRef(filterKey);
   const hasRestoredScrollRef = useRef(false);
-  const { pokedexMode } = usePokemonStore();
   const [visibleCount, setVisibleCount] = useState(() => {
     const savedState = savedListStateRef.current;
 
@@ -129,6 +129,7 @@ const PokemonList = () => {
     search: searchText,
     types: selectedType ? [selectedType] : [],
     generation: selectedGeneration,
+    filterByPokedex: true,
   });
 
   useEffect(() => {

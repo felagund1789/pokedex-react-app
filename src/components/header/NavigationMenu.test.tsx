@@ -130,7 +130,6 @@ describe("header navigation", () => {
     expect(select.value).toBe("");
     await screen.findByRole("option", { name: "Red / Blue" });
     expect(screen.getByRole("option", { name: "New Game" })).toBeTruthy();
-    expect(screen.getByText("Version filtering is not available yet.")).toBeTruthy();
     fireEvent.change(select, { target: { value: "red-blue" } });
     expect(localStorage.getItem("_gameVersionGroup")).toBe("red-blue");
 
@@ -163,7 +162,7 @@ describe("header navigation", () => {
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Game version" }).value).toBe("old-game");
   });
 
-  it("loads all Pokédexes and saves a selection without filtering", async () => {
+  it("loads all Pokédexes and saves a selection", async () => {
     const dexes = [
       { name: "dex-one", names: [{ name: "First Dex", language: { name: "en" } }], pokemon_entries: [{ entry_number: 1 }] },
       { name: "dex-two", names: [], pokemon_entries: [] },
@@ -188,7 +187,6 @@ describe("header navigation", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Pokédex" }), { target: { value: "dex-two" } });
     expect(usePokemonStore.getState().selectedPokedex).toBe("dex-two");
     expect(localStorage.getItem("_selectedPokedex")).toBe("dex-two");
-    expect(screen.getByText("Version filtering is not available yet.")).toBeTruthy();
 
     fireEvent.change(screen.getByRole("combobox", { name: "Game version" }), { target: { value: "" } });
     expect(usePokemonStore.getState().pokedexes).toEqual([]);
