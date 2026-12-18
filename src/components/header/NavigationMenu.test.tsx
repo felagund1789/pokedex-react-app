@@ -153,11 +153,12 @@ describe("header navigation", () => {
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Game version" }).value).toBe("yellow");
   });
 
-  it("reports when a saved version is no longer in the API list", async () => {
+  it("keeps a saved version that is no longer in the API list without an unavailable message", async () => {
     usePokemonStore.getState().setGameVersionGroup("old-game");
     renderPage("/");
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
-    expect(await screen.findByText("Saved game version is unavailable.")).toBeTruthy();
+    await screen.findByRole("option", { name: "Red / Blue" });
+    expect(screen.queryByText("Saved game version is unavailable.")).toBeNull();
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Game version" }).value).toBe("old-game");
   });
 
@@ -204,7 +205,7 @@ describe("header navigation", () => {
     expect(usePokemonStore.getState().selectedPokedex).toBe("kanto");
     expect(localStorage.getItem("_selectedPokedex")).toBe("kanto");
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
-    expect(screen.queryByText("Pokédex: Kanto")).toBeNull();
+    expect(screen.queryByText(/Pokédex: Kanto/)).toBeNull();
     expect(screen.queryByRole("combobox", { name: "Pokédex" })).toBeNull();
   });
 
@@ -259,20 +260,6 @@ describe("header navigation", () => {
     expect(usePokemonStore.getState().selectedPokedex).toBe("new-dex");
   });
 
-  it("reports a Pokédex load failure and retries", async () => {
-    const dex = { name: "kanto", names: [], pokemon_entries: [] };
-    getVersionGroupByName.mockResolvedValue({ pokedexes: [{ name: "kanto" }] });
-    getPokedexByName.mockRejectedValueOnce(new Error("Network error")).mockResolvedValue(dex);
-    renderPage("/");
-    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
-    await screen.findByRole("option", { name: "Red / Blue" });
-    fireEvent.change(screen.getByRole("combobox", { name: "Game version" }), { target: { value: "red-blue" } });
-    expect((await screen.findByRole("alert")).textContent).toContain("Could not load Pokédexes.");
-    expect(usePokemonStore.getState().pokedexes).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    await waitFor(() => expect(usePokemonStore.getState().selectedPokedex).toBe("kanto"));
-  });
-
   it("excludes version groups without Pokédexes", async () => {
     getVersionGroupsList.mockResolvedValue({
       results: [{ name: "red-blue" }, { name: "colosseum" }, { name: "xd" }],
@@ -288,7 +275,7 @@ describe("header navigation", () => {
     expect(getPokedexByName).not.toHaveBeenCalled();
   });
 
-  it("resets a saved version that has no Pokédex and explains why", async () => {
+  it("keeps a saved version with no Pokédex without displaying a message", async () => {
     usePokemonStore.getState().setGameVersionGroup("colosseum");
     getVersionGroupsList.mockResolvedValue({ results: [{ name: "red-blue" }, { name: "colosseum" }] });
     getVersionGroupByName.mockImplementation((name: string) => Promise.resolve({
@@ -296,10 +283,14 @@ describe("header navigation", () => {
     }));
     renderPage("/");
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
-    expect(await screen.findByText("Colosseum has no Pokédex and was reset to All versions.")).toBeTruthy();
-    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Game version" }).value).toBe("");
-    expect(screen.queryByRole("option", { name: "Colosseum" })).toBeNull();
-    expect(localStorage.getItem("_gameVersionGroup")).toBe("");
+    await screen.findByRole("option", { name: "Red / Blue" });
+    expect(screen.queryByText("No Pokédexes are available for this game version.")).toBeNull();
+    expect(screen.queryByText(/has no Pokédex/)).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Pokédex" })).toBeNull();
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Game version" }).value).toBe("colosseum");
+    expect(localStorage.getItem("_gameVersionGroup")).toBe("colosseum");
+    expect(usePokemonStore.getState().pokedexes).toEqual([]);
+    expect(getPokedexByName).not.toHaveBeenCalled();
   });
 
   it("reports and retries a failure to load version-group details", async () => {

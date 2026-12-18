@@ -100,6 +100,8 @@ beforeEach(() => {
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   const results = Array.from({ length: 22 }, (_, index) => ({ name: `pokemon-${index}`, url: "" }));
   mocks.usePokemonList.mockReturnValue({ data: { results }, isLoading: false, isFetching: false });
+  mocks.usePokemonInfo.mockReturnValue({});
+  mocks.usePokemonStore.mockReturnValue({ favorites: new Set(), pokedexMode: false });
 });
 
 afterEach(() => {
@@ -109,9 +111,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   mocks.usePokemonList.mockReset();
   mocks.usePokemonInfo.mockReset();
-  mocks.usePokemonInfo.mockReturnValue({});
   mocks.usePokemonStore.mockReset();
-  mocks.usePokemonStore.mockReturnValue({ favorites: new Set() });
   mocks.reducedMotion = false;
 });
 

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { isValidElement } from "react";
 import { matchRoutes, MemoryRouter } from "react-router-dom";
@@ -21,9 +22,11 @@ describe("Pokémon page routes", () => {
     const element = matches?.[matches.length - 1]?.route.element;
     expect(isValidElement(element) && element.type === PokemonPage).toBe(true);
     render(
-      <MemoryRouter initialEntries={[path]}>
-        <PokemonPage />
-      </MemoryRouter>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter initialEntries={[path]}>
+          <PokemonPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
     expect(screen.getByRole("main").textContent).toBe("Pokémon list");
     expect(screen.getByRole("button", { name: "Open navigation menu" })).toBeTruthy();
