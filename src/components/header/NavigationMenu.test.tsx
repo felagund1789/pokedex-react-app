@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import usePokemonStore from "../../store";
@@ -12,15 +12,23 @@ vi.mock("../../hooks/useTheme", () => ({
 }));
 
 const getVersionGroupsList = vi.hoisted(() => vi.fn());
+const getVersionGroupByName = vi.hoisted(() => vi.fn());
+const getPokedexByName = vi.hoisted(() => vi.fn());
 vi.mock("../../services/pokedexService", () => ({
-  default: { getVersionGroupsList },
+  default: { getVersionGroupsList, getVersionGroupByName, getPokedexByName },
 }));
 
 beforeEach(() => {
   getVersionGroupsList.mockReset().mockResolvedValue({
     results: [{ name: "red-blue" }, { name: "yellow" }, { name: "new-game" }],
   });
+  getVersionGroupByName.mockReset().mockResolvedValue({ pokedexes: [{ name: "kanto" }] });
+  getPokedexByName.mockReset().mockImplementation((name: string) =>
+    Promise.resolve({ name, names: [], pokemon_entries: [] })
+  );
   usePokemonStore.getState().setGameVersionGroup("");
+  usePokemonStore.setState({ pokedexes: [], selectedPokedex: "" });
+  localStorage.removeItem("_selectedPokedex");
 });
 
 afterEach(cleanup);
@@ -151,6 +159,157 @@ describe("header navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
     expect(await screen.findByText("Saved game version is unavailable.")).toBeTruthy();
     expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Game version" }).value).toBe("old-game");
+  });
+
+  it("loads all Pokédexes and saves a selection without filtering", async () => {
+    const dexes = [
+      { name: "dex-one", names: [{ name: "First Dex", language: { name: "en" } }], pokemon_entries: [{ entry_number: 1 }] },
+      { name: "dex-two", names: [], pokemon_entries: [] },
+    ];
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    await screen.findByRole("option", { name: "Red / Blue" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Game version" }), { target: { value: "red-blue" } });
+
+    await screen.findByRole("option", { name: "First Dex" });
+    expect(getVersionGroupByName).toHaveBeenCalledWith("red-blue");
+    expect(getVersionGroupByName).toHaveBeenCalledTimes(3);
+    expect(getPokedexByName.mock.calls.map(([name]) => name)).toEqual(["dex-one", "dex-two"]);
+    expect(usePokemonStore.getState().pokedexes).toEqual(dexes);
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Pokédex" }).value).toBe("dex-one");
+    expect(usePokemonStore.getState().selectedPokedex).toBe("dex-one");
+    expect(localStorage.getItem("_selectedPokedex")).toBe("dex-one");
+    expect(screen.queryByRole("option", { name: "Select a Pokédex" })).toBeNull();
+    expect(screen.getByRole("option", { name: "Dex Two" })).toBeTruthy();
+    fireEvent.change(screen.getByRole("combobox", { name: "Pokédex" }), { target: { value: "dex-two" } });
+    expect(usePokemonStore.getState().selectedPokedex).toBe("dex-two");
+    expect(localStorage.getItem("_selectedPokedex")).toBe("dex-two");
+    expect(screen.getByText("Version filtering is not available yet.")).toBeTruthy();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Game version" }), { target: { value: "" } });
+    expect(usePokemonStore.getState().pokedexes).toEqual([]);
+    expect(usePokemonStore.getState().selectedPokedex).toBe("");
+    expect(localStorage.getItem("_selectedPokedex")).toBeNull();
+  });
+
+  it("loads a saved version before opening the menu and selects its only Pokédex", async () => {
+    const dex = { name: "kanto", names: [], pokemon_entries: [] };
+    usePokemonStore.getState().setGameVersionGroup("yellow");
+    getVersionGroupByName.mockResolvedValue({ pokedexes: [{ name: "kanto" }] });
+    getPokedexByName.mockResolvedValue(dex);
+    renderPage("/");
+    await waitFor(() => expect(usePokemonStore.getState().pokedexes).toEqual([dex]));
+    expect(usePokemonStore.getState().selectedPokedex).toBe("kanto");
+    expect(localStorage.getItem("_selectedPokedex")).toBe("kanto");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    expect(screen.queryByText("Pokédex: Kanto")).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Pokédex" })).toBeNull();
+  });
+
+  it("restores a saved Pokédex after loading its version group", async () => {
+    const dexes = [
+      { name: "first", names: [], pokemon_entries: [] },
+      { name: "second", names: [], pokemon_entries: [] },
+    ];
+    usePokemonStore.getState().setGameVersionGroup("yellow");
+    usePokemonStore.getState().setSelectedPokedex("second");
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
+    renderPage("/");
+    await waitFor(() => expect(usePokemonStore.getState().pokedexes).toEqual(dexes));
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Pokédex" }).value).toBe("second");
+    expect(localStorage.getItem("_selectedPokedex")).toBe("second");
+  });
+
+  it("uses the first Pokédex when a saved selection is no longer available", async () => {
+    const dexes = [
+      { name: "first", names: [], pokemon_entries: [] },
+      { name: "second", names: [], pokemon_entries: [] },
+    ];
+    usePokemonStore.getState().setGameVersionGroup("yellow");
+    usePokemonStore.getState().setSelectedPokedex("removed");
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
+    renderPage("/");
+    await waitFor(() => expect(usePokemonStore.getState().selectedPokedex).toBe("first"));
+    expect(localStorage.getItem("_selectedPokedex")).toBe("first");
+  });
+
+  it("does not replace the current Pokédexes when an older request completes", async () => {
+    let finishOld: (value: object) => void = () => { throw new Error("Missing request"); };
+    const oldRequest = new Promise((resolve) => { finishOld = resolve; });
+    const dex = { name: "new-dex", names: [], pokemon_entries: [] };
+    getVersionGroupByName.mockImplementation((name: string) => Promise.resolve({
+      pokedexes: [{ name: name === "red-blue" ? "old-dex" : "new-dex" }],
+    }));
+    getPokedexByName.mockImplementation((name: string) => name === "old-dex" ? oldRequest : Promise.resolve(dex));
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    await screen.findByRole("option", { name: "Red / Blue" });
+    const select = screen.getByRole("combobox", { name: "Game version" });
+    fireEvent.change(select, { target: { value: "red-blue" } });
+    await waitFor(() => expect(getPokedexByName).toHaveBeenCalledWith("old-dex"));
+    fireEvent.change(select, { target: { value: "yellow" } });
+    await waitFor(() => expect(usePokemonStore.getState().pokedexes).toEqual([dex]));
+    await act(async () => finishOld({ name: "old-dex", names: [], pokemon_entries: [] }));
+    expect(usePokemonStore.getState().pokedexes).toEqual([dex]);
+    expect(usePokemonStore.getState().selectedPokedex).toBe("new-dex");
+  });
+
+  it("reports a Pokédex load failure and retries", async () => {
+    const dex = { name: "kanto", names: [], pokemon_entries: [] };
+    getVersionGroupByName.mockResolvedValue({ pokedexes: [{ name: "kanto" }] });
+    getPokedexByName.mockRejectedValueOnce(new Error("Network error")).mockResolvedValue(dex);
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    await screen.findByRole("option", { name: "Red / Blue" });
+    fireEvent.change(screen.getByRole("combobox", { name: "Game version" }), { target: { value: "red-blue" } });
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not load Pokédexes.");
+    expect(usePokemonStore.getState().pokedexes).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(usePokemonStore.getState().selectedPokedex).toBe("kanto"));
+  });
+
+  it("excludes version groups without Pokédexes", async () => {
+    getVersionGroupsList.mockResolvedValue({
+      results: [{ name: "red-blue" }, { name: "colosseum" }, { name: "xd" }],
+    });
+    getVersionGroupByName.mockImplementation((name: string) => Promise.resolve({
+      pokedexes: name === "red-blue" ? [{ name: "kanto" }] : [],
+    }));
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    await screen.findByRole("option", { name: "Red / Blue" });
+    expect(screen.queryByRole("option", { name: "Colosseum" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "XD" })).toBeNull();
+    expect(getPokedexByName).not.toHaveBeenCalled();
+  });
+
+  it("resets a saved version that has no Pokédex and explains why", async () => {
+    usePokemonStore.getState().setGameVersionGroup("colosseum");
+    getVersionGroupsList.mockResolvedValue({ results: [{ name: "red-blue" }, { name: "colosseum" }] });
+    getVersionGroupByName.mockImplementation((name: string) => Promise.resolve({
+      pokedexes: name === "colosseum" ? [] : [{ name: "kanto" }],
+    }));
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    expect(await screen.findByText("Colosseum has no Pokédex and was reset to All versions.")).toBeTruthy();
+    expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Game version" }).value).toBe("");
+    expect(screen.queryByRole("option", { name: "Colosseum" })).toBeNull();
+    expect(localStorage.getItem("_gameVersionGroup")).toBe("");
+  });
+
+  it("reports and retries a failure to load version-group details", async () => {
+    getVersionGroupByName.mockRejectedValueOnce(new Error("Network error"));
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not load game versions.");
+    expect(screen.queryByRole("option", { name: "Red / Blue" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByRole("option", { name: "Red / Blue" })).toBeTruthy();
   });
 
   it("renders the overlay outside the header and closes it from the backdrop", () => {

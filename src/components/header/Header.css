@@ -132,6 +132,10 @@ header.collapsed img {
   font: inherit;
 }
 
+.navigation-sidebar__version label:not(:first-child) {
+  margin-top: 0.75rem;
+}
+
 .navigation-sidebar__version p {
   margin: 0.5rem 0 0;
   color: var(--subtle-text-color);
@@ -166,15 +170,15 @@ header.collapsed img {
 @media (max-width: 36rem) {
   .navigation-sidebar {
     width: 100%;
-    font-size: 2rem;
+    font-size: 1.75rem;
   }
 
   .navigation-sidebar__footer {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
   }
 
   .navigation-sidebar__heading button {
-    font-size: 3rem;
+    font-size: 2.5rem;
   }
 
   .navigation-toggle {
