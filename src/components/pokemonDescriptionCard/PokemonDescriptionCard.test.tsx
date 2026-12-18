@@ -75,9 +75,11 @@ describe("PokemonDescriptionCard", () => {
     await waitFor(() => expect(api.getVersionGroupByName).toHaveBeenCalledWith("yellow"));
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
     expect(screen.queryByText("Texte français")).toBeNull();
+    expect(screen.getByText("No description available for this game and language.")).toBeTruthy();
 
     act(() => usePokemonStore.getState().setGameVersionGroup(""));
     expect(screen.getByText("Texte français")).toBeTruthy();
+    expect(screen.queryByText("No description available for this game and language.")).toBeNull();
   });
 
   it("reports version group errors and allows retrying", async () => {
@@ -85,7 +87,16 @@ describe("PokemonDescriptionCard", () => {
     api.getVersionGroupByName.mockRejectedValueOnce(new Error("network error"));
     renderCard();
     expect((await screen.findByRole("alert")).textContent).toContain("Could not load game version");
+    expect(screen.queryByText("No description available for this game and language.")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText("Red")).toBeTruthy();
+  });
+
+  it("does not claim a description is missing while the species is still loading", async () => {
+    usePokemonStore.setState({ gameVersionGroup: "red-blue" });
+    vi.mocked(usePokemonInfo).mockReturnValue({} as ReturnType<typeof usePokemonInfo>);
+    renderCard();
+    await waitFor(() => expect(screen.queryByRole("status")).toBeNull());
+    expect(screen.queryByText("No description available for this game and language.")).toBeNull();
   });
 });

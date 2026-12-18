@@ -27,12 +27,22 @@
 
 .pokemon-description-slide p {
   margin: 0;
+  text-align: justify;
 }
 
 .pokemon-description-slide small {
   display: block;
   margin-top: 0.5rem;
   font-size: 0.75em;
+}
+
+.pokemon-description-slide small {
+  display: inline-block;
+  padding: 0.2rem 0.4rem;
+  background-color: var(--version-group-background-color);
+  color: var(--version-group-text-color);
+  border-radius: 0.25rem;
+  margin: 0.25rem;
 }
 
 .pokemon-description-dots {

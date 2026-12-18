@@ -10,7 +10,6 @@ type PokemonWithCries = Pokemon & {
 
 const usePokemonInfo = (slug: string) => {
   const queryClient = useQueryClient();
-  const selectedPokedex = usePokemonStore((state) => state.selectedPokedex);
   const language = usePokemonStore((state) => state.language);
   const cachedInfo = usePokemonStore((state) => state.pokemonMap.get(slug));
 
@@ -70,7 +69,6 @@ const usePokemonInfo = (slug: string) => {
     pokemonForm,
     pokemon,
     pokemonSpecies,
-    pokedexNumber: pokemonSpecies?.pokedex_numbers.find((n) => n.pokedex.name === selectedPokedex)?.entry_number,
     pokemonName: pokemonSpecies?.names.find((n) => n.language.name === language)?.name,
     pokemonFormName: pokemonForm?.names.find((n) => n.language.name === language)?.name,
     pokemonGenera: pokemonSpecies?.genera.find((g) => g.language.name === language)?.genus,

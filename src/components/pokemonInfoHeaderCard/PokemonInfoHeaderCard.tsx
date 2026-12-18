@@ -14,7 +14,6 @@ interface Props {
 
 const PokemonInfoHeaderCard = ({ slug }: Props) => {
   const {
-    pokedexNumber,
     pokemonName,
     pokemonFormName,
     pokemonGenera,
@@ -67,7 +66,7 @@ const PokemonInfoHeaderCard = ({ slug }: Props) => {
         <div className="pokemon-info-header-card__info">
           <div className="pokemon-info-header-card__title">
             <h2>{pokemonFormName ?? pokemonName}</h2>
-            <PokemonNumber>{pokedexNumber}</PokemonNumber>
+            <PokemonNumber species={pokemonSpecies} />
           </div>
           <div className="pokemon-info-header-card__genera">
             <h3>{pokemonGenera}</h3>

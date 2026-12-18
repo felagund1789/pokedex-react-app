@@ -64,14 +64,17 @@ const PokemonDescriptionCard = ({ slug }: Props) => {
         >
           {descriptions.map((description, index) => (
             <div key={`${description.version}-${index}`} className="pokemon-description-slide">
-              <p>{description.text}</p>
               <small>{gameVersions[description.version] ?? description.version}</small>
+              <p>{description.text}</p>
             </div>
           ))}
         </div>
       </div>
       {gameVersionGroup && isLoading && <p role="status">Loading descriptions...</p>}
       {error && <p role="alert">Could not load game version. <button type="button" onClick={() => void refetch()}>Retry</button></p>}
+      {gameVersionGroup && pokemonSpecies && !isLoading && !error && descriptions.length === 0 && (
+        <p>No description available for this game and language.</p>
+      )}
       {descriptions.length > 1 && (
         <div
           className="pokemon-description-dots"

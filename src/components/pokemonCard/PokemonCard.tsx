@@ -35,7 +35,6 @@ const PokemonCard = ({ slug, onClick, pokedexMode }: PokemonCardProps) => {
   };
 
   const {
-    pokedexNumber,
     pokemonName,
     pokemonFormName,
     pokemonForm,
@@ -95,7 +94,7 @@ const PokemonCard = ({ slug, onClick, pokedexMode }: PokemonCardProps) => {
         </div>
       </div>
       <div className="pokemon-image-background">
-        <PokemonNumber>{pokedexNumber}</PokemonNumber>
+        <PokemonNumber species={pokemonSpecies} />
         {loading && <div className="image"></div>}
         {!loading && (
           <img

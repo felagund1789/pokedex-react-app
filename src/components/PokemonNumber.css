@@ -1,0 +1,23 @@
+.pokemon-number {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pokemon-number__label {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--pokemon-number-color);
+}  
+
+.pokemon-card .pokemon-image-background .pokemon-number--status,
+.pokemon-info-header-card .pokemon-number--status {
+  font-size: 0.875rem;
+  color: var(--text-color);
+  position: relative;
+  z-index: 11;
+}
+
+.pokemon-info-header-card .pokemon-number__label {
+  color: var(--text-color);
+}
