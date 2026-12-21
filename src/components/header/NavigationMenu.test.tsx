@@ -31,7 +31,10 @@ beforeEach(() => {
   localStorage.removeItem("_selectedPokedex");
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 const TestPage = () => {
   const { pathname } = useLocation();
@@ -235,6 +238,56 @@ describe("header navigation", () => {
     expect(usePokemonStore.getState().pokedexes).toEqual([]);
     expect(usePokemonStore.getState().selectedPokedex).toBe("national");
     expect(localStorage.getItem("_selectedPokedex")).toBeNull();
+  });
+
+  it("scrolls to multiple Pokédexes after they load without scrolling again on selection", async () => {
+    const dexes = [
+      { name: "first", names: [], pokemon_entries: [] },
+      { name: "second", names: [], pokemon_entries: [] },
+    ];
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
+    const content = screen.getByRole("dialog", { name: "Game version" }).querySelector<HTMLDivElement>(".game-version-modal__content");
+    if (!content) throw new Error("Game version content was not rendered");
+    content.scrollTop = 35;
+    vi.spyOn(content, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 100, 100, 100));
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 500, 100, 30));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Red / Blue" }));
+    await screen.findByRole("button", { name: "First" });
+    expect(content.scrollTop).toBe(435);
+    content.scrollTop = 200;
+    fireEvent.click(screen.getByRole("button", { name: "Second" }));
+    expect(content.scrollTop).toBe(200);
+    fireEvent.click(screen.getByRole("button", { name: "Red / Blue" }));
+    expect(content.scrollTop).toBe(600);
+  });
+
+  it("waits for the game list before scrolling to a saved version's Pokédexes", async () => {
+    const dexes = [
+      { name: "first", names: [], pokemon_entries: [] },
+      { name: "second", names: [], pokemon_entries: [] },
+    ];
+    let finishList: (value: { results: { name: string }[] }) => void = () => { throw new Error("Missing request"); };
+    getVersionGroupsList.mockReturnValue(new Promise((resolve) => { finishList = resolve; }));
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
+    usePokemonStore.getState().setGameVersionGroup("red-blue");
+    renderPage("/");
+    await waitFor(() => expect(usePokemonStore.getState().pokedexes).toEqual(dexes));
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return new DOMRect(0, this.tagName === "H3" ? 500 : 100, 100, 100);
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
+    const content = screen.getByRole("dialog", { name: "Game version" }).querySelector<HTMLDivElement>(".game-version-modal__content");
+    if (!content) throw new Error("Game version content was not rendered");
+    expect(content.scrollTop).toBe(0);
+    await act(async () => finishList({ results: [{ name: "red-blue" }] }));
+    await screen.findByRole("button", { name: "Red / Blue" });
+    await waitFor(() => expect(content.scrollTop).toBe(400));
   });
 
   it("loads a saved version before opening the menu and selects its only Pokédex", async () => {
