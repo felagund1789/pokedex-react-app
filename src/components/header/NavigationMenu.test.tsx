@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
+import { createBrowserRouter, MemoryRouter, Route, RouterProvider, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import usePokemonStore from "../../store";
 import MainHeader from "./MainHeader";
@@ -168,6 +168,60 @@ describe("header navigation", () => {
     expect(screen.queryByRole("dialog", { name: "Game version" })).toBeNull();
     expect(document.activeElement).toBe(toggle);
   });
+
+  it("closes the version dialog on browser back without leaving the page", async () => {
+    renderPage("/types");
+    const toggle = screen.getByRole("button", { name: "Choose game version" });
+    const previousState = window.history.state;
+    const previousUrl = window.location.href;
+    fireEvent.click(toggle);
+    expect(window.history.state.gameVersionSelectorOpen).toBe(true);
+
+    act(() => window.history.back());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Game version" })).toBeNull());
+    expect(document.activeElement).toBe(toggle);
+    expect(window.location.href).toBe(previousUrl);
+    expect(window.history.state).toEqual(previousState);
+    expect(screen.getByRole("main").textContent).toBe("/types");
+  });
+
+  it("keeps the browser router on the current route when closing with Back", async () => {
+    const previousUrl = window.location.href;
+    const previousState = window.history.state;
+    window.history.replaceState(null, "", "/types");
+    const router = createBrowserRouter([{ path: "*", element: <TestPage /> }]);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><RouterProvider router={router} /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: "Choose game version" }));
+    act(() => window.history.back());
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Game version" })).toBeNull());
+    expect(router.state.location.pathname).toBe("/types");
+    expect(screen.getByRole("main").textContent).toBe("/types");
+    router.dispose();
+    window.history.replaceState(previousState, "", previousUrl);
+  });
+
+  it.each(["close button", "backdrop", "Escape"])(
+    "removes the version dialog history entry when closed with %s",
+    (method) => {
+      const previousState = window.history.state;
+      const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+      renderPage("/");
+      fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
+      if (method === "close button") {
+        fireEvent.click(screen.getByRole("button", { name: "Close game version selection" }));
+      } else if (method === "backdrop") {
+        const backdrop = screen.getByRole("dialog", { name: "Game version" }).parentElement;
+        if (!backdrop) throw new Error("Game version backdrop was not rendered");
+        fireEvent.click(backdrop);
+      } else {
+        fireEvent.keyDown(document, { key: "Escape" });
+      }
+      expect(back).toHaveBeenCalledOnce();
+      expect(screen.queryByRole("dialog", { name: "Game version" })).toBeNull();
+      window.history.replaceState(previousState, "", window.location.href);
+    },
+  );
 
   it("saves the selected game version across navigation and can reset it", async () => {
     renderPage("/");

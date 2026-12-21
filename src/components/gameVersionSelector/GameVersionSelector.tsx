@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gameVersionGroups, gameVersions } from "../../assets/gameVersions";
 import useVersionGroups, { useVersionGroupPokedexes } from "../../hooks/useVersionGroups";
@@ -27,6 +27,31 @@ const GameVersionSelector = () => {
   useVersionGroupPokedexes(gameVersionGroup);
   const savedGroupMissing = gameVersionGroup && !versionGroups?.available.some(({ name }) => name === gameVersionGroup);
 
+  const close = useCallback(() => {
+    setOpen(false);
+    if (window.history.state?.gameVersionSelectorOpen) {
+      window.history.back();
+    }
+    buttonRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const state = window.history.state;
+    window.history.pushState(
+      { ...(state && typeof state === "object" ? state : {}), gameVersionSelectorOpen: true },
+      "",
+      window.location.href,
+    );
+    const handlePopState = () => {
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [open]);
+
   useEffect(() => {
     if (open && !isLoading) scrollToPokedex(contentRef.current, pokedexHeadingRef.current);
   }, [open, gameVersionGroup, pokedexes.length, isLoading]);
@@ -38,8 +63,7 @@ const GameVersionSelector = () => {
     dialog?.querySelector<HTMLButtonElement>("button")?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
+        close();
       } else if (event.key === "Tab" && dialog) {
         const buttons = Array.from(dialog.querySelectorAll<HTMLButtonElement>("button:not(:disabled)"));
         const first = buttons[0];
@@ -55,12 +79,7 @@ const GameVersionSelector = () => {
     };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
-
-  const close = () => {
-    setOpen(false);
-    buttonRef.current?.focus();
-  };
+  }, [open, close]);
 
   const selectGameVersion = (name: string) => {
     if (name === gameVersionGroup) scrollToPokedex(contentRef.current, pokedexHeadingRef.current);
