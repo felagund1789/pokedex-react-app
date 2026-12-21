@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
-import GameVersionSelector from "./GameVersionSelector";
 import PokedexModeToggle from "./PokedexModeToggle";
 
 const links = [
@@ -101,7 +100,6 @@ const NavigationMenu = () => {
             );
           })}
           <hr />
-          <GameVersionSelector open={open} />
           <PokedexModeToggle />
           <div className="navigation-sidebar__footer">
             <span>© {new Date().getFullYear()} Pokédex React App. <br /> Pokémon, Pokémon characters and related marks belong to their respective owners.</span>

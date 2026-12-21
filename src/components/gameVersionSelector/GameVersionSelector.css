@@ -1,0 +1,134 @@
+.game-version-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.game-version-toggle:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.game-version-toggle svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.game-version-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.game-version-modal__box {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(90vw, 32rem);
+  max-height: 85vh;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--bg-color);
+  color: var(--heading-color);
+  text-align: left;
+}
+
+.game-version-modal__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.game-version-modal__heading h2 {
+  margin: 0;
+}
+
+.game-version-modal__heading button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.game-version-modal__content {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 0.25rem 0 0;
+}
+
+.game-version-modal__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+/* .game-version-modal__list button {
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+} */
+.game-version-modal__list button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(37, 61, 91, 0.16);
+  border-radius: var(--card-border-radius);
+  background-color: var(--surface-background-color);
+  color: var(--dark-text-color);
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.game-version-modal__list button:hover {
+  background: var(--subtle-background-color);
+}
+
+.game-version-modal__list button[aria-pressed="true"] {
+  background: var(--heading-color);
+  color: var(--bg-color);
+}
+
+@media (max-width: 36rem) {
+  .game-version-toggle {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .game-version-toggle svg {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .game-version-modal__box {
+    width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+
+  .game-version-modal__list button{
+    font-size: 1.5rem;
+  }
+}
