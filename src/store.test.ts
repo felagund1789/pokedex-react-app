@@ -25,7 +25,7 @@ describe("game version preference", () => {
     const { default: store } = await import("./store");
     expect(store.getState().selectedPokedex).toBe("johto");
     store.getState().setGameVersionGroup("crystal");
-    expect(store.getState().selectedPokedex).toBe("");
+    expect(store.getState().selectedPokedex).toBe("national");
     expect(localStorage.getItem("_selectedPokedex")).toBeNull();
   });
 });

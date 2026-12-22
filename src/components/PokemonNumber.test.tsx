@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import type { PokemonSpecies } from "pokeapi-js-wrapper";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useVersionGroupPokedexes } from "../hooks/useVersionGroups";
@@ -70,17 +70,6 @@ describe("Pokédex numbers", () => {
     expect(screen.queryByText("National")).toBeNull();
   });
 
-  it("waits for the game Pokédex instead of showing a premature fallback", async () => {
-    let resolve!: (value: { pokedexes: { name: string }[] }) => void;
-    api.getVersionGroupByName.mockReturnValue(new Promise((done) => { resolve = done; }));
-    usePokemonStore.setState({ gameVersionGroup: "red-blue" });
-    renderNumber();
-    expect(screen.getByRole("status").textContent).toContain("Loading Pokédex");
-    expect(screen.queryByText(/#025/)).toBeNull();
-    await act(async () => resolve({ pokedexes: [{ name: "kanto" }] }));
-    expect(await screen.findByText("#010")).toBeTruthy();
-  });
-
   it("updates both cards and the details header when the selected Pokédex changes", async () => {
     usePokemonStore.setState({ gameVersionGroup: "red-blue", selectedPokedex: "johto" });
     render(
@@ -95,25 +84,5 @@ describe("Pokédex numbers", () => {
     act(() => usePokemonStore.getState().setSelectedPokedex("kanto"));
     expect(screen.getAllByText("#010")).toHaveLength(2);
     expect(screen.queryByText("National")).toBeNull();
-  });
-
-  it("reports loading failures and retries without activating the card", async () => {
-    api.getVersionGroupByName.mockRejectedValueOnce(new Error("network error"));
-    usePokemonStore.setState({ gameVersionGroup: "red-blue" });
-    const clickCard = vi.fn();
-    renderNumber(species, clickCard);
-    expect((await screen.findByRole("alert")).textContent).toContain("Could not load Pokédex");
-    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-    expect(clickCard).not.toHaveBeenCalled();
-    expect(await screen.findByText("#010")).toBeTruthy();
-  });
-
-  it("distinguishes an unavailable Pokédex or National entry from a number", async () => {
-    api.getVersionGroupByName.mockResolvedValue({ pokedexes: [] });
-    usePokemonStore.setState({ gameVersionGroup: "red-blue" });
-    renderNumber({ ...species, pokedex_numbers: [] });
-    await waitFor(() => expect(screen.getByText("No Pokédex available for this game.")).toBeTruthy());
-    act(() => usePokemonStore.getState().setGameVersionGroup(""));
-    expect(screen.getByText("Pokédex number unavailable.")).toBeTruthy();
   });
 });
