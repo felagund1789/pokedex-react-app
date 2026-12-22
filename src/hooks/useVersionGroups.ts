@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import pokedex from "../services/pokedexService";
 import usePokemonStore from "../store";
 
-const versionGroupQuery = (name: string) => ({
+export const versionGroupQuery = (name: string) => ({
   queryKey: ["version-group", name],
   queryFn: () => pokedex.getVersionGroupByName(name),
   staleTime: 24 * 60 * 60 * 1000,

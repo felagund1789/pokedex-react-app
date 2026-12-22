@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NamedAPIResourceList } from "pokeapi-js-wrapper";
 import pokedex from "../services/pokedexService";
 import usePokemonStore, { Generation, PokemonTypeName } from "../store";
-import { useVersionGroupPokedexes } from "./useVersionGroups";
+import { useVersionGroupPokedexes, versionGroupQuery } from "./useVersionGroups";
 
 const ALL_POKEMON_LIMIT = 10000;
 
@@ -85,7 +85,7 @@ const usePokemonList = ({ search = "", types: selectedTypes = [], generation, fi
         ) ?? []
       );
 
-      const matches = pokemonList.results.flatMap((pokemon) => {
+      let matches = pokemonList.results.flatMap((pokemon) => {
         if (normalizedSearch && !pokemon.name.includes(normalizedSearch)) {
           return [];
         }
@@ -106,8 +106,27 @@ const usePokemonList = ({ search = "", types: selectedTypes = [], generation, fi
           return [];
         }
 
-        return [{ pokemon, order }];
+        return [{ pokemon, order, species }];
       });
+
+      if (versionGroup) {
+        const selectedVersion = await queryClient.fetchQuery(versionGroupQuery(versionGroup));
+        const forms = await Promise.all(matches.map(async ({ pokemon, species }) => {
+          if (pokemon.name === species) return true;
+
+          const form = await queryClient.fetchQuery({
+            queryKey: ["pokemon-forms", pokemon.name],
+            queryFn: () => pokedex.getPokemonFormByName(pokemon.name),
+            staleTime: 24 * 60 * 60 * 1000,
+          });
+          if (!form.version_group?.name) {
+            throw new Error(`No introduction version is available for ${pokemon.name}.`);
+          }
+          const introduced = await queryClient.fetchQuery(versionGroupQuery(form.version_group.name));
+          return introduced.order <= selectedVersion.order;
+        }));
+        matches = matches.filter((_, index) => forms[index]);
+      }
 
       if (filterByPokedex) matches.sort((a, b) => a.order - b.order);
       const results = matches.map(({ pokemon }) => pokemon);

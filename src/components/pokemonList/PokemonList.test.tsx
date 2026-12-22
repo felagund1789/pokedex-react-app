@@ -10,6 +10,7 @@ import PokemonList from "./PokemonList";
 
 const api = vi.hoisted(() => ({
   getPokemonFormsList: vi.fn(),
+  getPokemonFormByName: vi.fn(),
   getPokedexByName: vi.fn(),
   getVersionGroupByName: vi.fn(),
   getTypeByName: vi.fn(),
@@ -46,7 +47,8 @@ beforeEach(() => {
     if (name === "second") return second;
     throw new Error("Unknown Pokédex");
   });
-  api.getVersionGroupByName.mockResolvedValue({ pokedexes: [{ name: "first" }, { name: "second" }] });
+  api.getVersionGroupByName.mockResolvedValue({ order: 1, pokedexes: [{ name: "first" }, { name: "second" }] });
+  api.getPokemonFormByName.mockResolvedValue({ version_group: { name: "red-blue" } });
   api.getTypeByName.mockResolvedValue({ pokemon: [{ pokemon: { name: "porygon" } }, { pokemon: { name: "porygon-z" } }] });
   api.getGenerationByName.mockResolvedValue({ pokemon_species: [{ name: "porygon" }, { name: "porygon-z" }] });
 });
@@ -85,7 +87,7 @@ describe("Pokémon list Pokédex filtering", () => {
   it("keeps Pokédex order when search, type, and generation filters are active", async () => {
     const regionalOrder = dex("first", ["porygon-z", "porygon"]);
     api.getPokedexByName.mockImplementation(async (name: string | number) => name === 1 ? national : regionalOrder);
-    api.getVersionGroupByName.mockResolvedValue({ pokedexes: [{ name: "first" }] });
+    api.getVersionGroupByName.mockResolvedValue({ order: 1, pokedexes: [{ name: "first" }] });
     usePokemonStore.setState({ gameVersionGroup: "red-blue" });
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -142,6 +144,7 @@ describe("Pokémon list Pokédex filtering", () => {
   it("waits for a saved version and ignores an older version's late response", async () => {
     let finishOld!: (value: typeof first) => void;
     api.getVersionGroupByName.mockImplementation(async (name: string) => ({
+      order: 1,
       pokedexes: [{ name: name === "old" ? "first" : "second" }],
     }));
     api.getPokedexByName.mockImplementation((name: string | number) => {
@@ -185,6 +188,44 @@ describe("Pokémon list Pokédex filtering", () => {
     render(<PokemonList />, { wrapper });
     expect(await screen.findByText("Error: National Pokédex unavailable")).toBeTruthy();
     expect(displayed()).toEqual([]);
+  });
+
+  it("filters forms by introduction version and restores them in later and all versions", async () => {
+    const pokemon = ["pikachu", "pikachu-cosplay", "pikachu-mega", "pikachu-gmax"];
+    api.getPokemonFormsList.mockResolvedValue({ results: pokemon.map((name) => ({ name, url: "" })) });
+    api.getPokedexByName.mockImplementation(async (name: string | number) =>
+      name === 1 ? national : dex("first", ["pikachu"]));
+    const orders: Record<string, number> = {
+      "gold-silver": 1, "x-y": 2, "omega-ruby-alpha-sapphire": 3, "sword-shield": 4,
+    };
+    api.getVersionGroupByName.mockImplementation(async (name: string) => ({
+      order: orders[name], pokedexes: [{ name: "first" }],
+    }));
+    api.getPokemonFormByName.mockImplementation(async (name: string) => ({
+      version_group: { name: ({
+        "pikachu-cosplay": "omega-ruby-alpha-sapphire",
+        "pikachu-mega": "x-y",
+        "pikachu-gmax": "sword-shield",
+      } as Record<string, string>)[name] },
+    }));
+
+    usePokemonStore.setState({ gameVersionGroup: "gold-silver" });
+    render(<PokemonList />, { wrapper });
+    await waitFor(() => expect(displayed()).toEqual(["pikachu"]));
+    act(() => usePokemonStore.getState().setGameVersionGroup("x-y"));
+    await waitFor(() => expect(displayed()).toEqual(["pikachu", "pikachu-mega"]));
+    act(() => usePokemonStore.getState().setGameVersionGroup("omega-ruby-alpha-sapphire"));
+    await waitFor(() => expect(displayed()).toEqual(["pikachu", "pikachu-cosplay", "pikachu-mega"]));
+    act(() => usePokemonStore.getState().setGameVersionGroup(""));
+    await waitFor(() => expect(displayed()).toEqual(pokemon));
+    expect(api.getPokemonFormByName).toHaveBeenCalledTimes(3);
+  });
+
+  it("reports failures to load form introduction data", async () => {
+    api.getPokemonFormByName.mockRejectedValue(new Error("Form unavailable"));
+    usePokemonStore.setState({ gameVersionGroup: "red-blue" });
+    render(<PokemonList />, { wrapper });
+    expect(await screen.findByText("Error: Form unavailable")).toBeTruthy();
   });
 
   it("does not apply the preference to other consumers of the list hook", async () => {
