@@ -1,13 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import pokedex from "../services/pokedexService";
+import { versionGroupQuery } from "../services/versionGroups";
 import usePokemonStore from "../store";
-
-export const versionGroupQuery = (name: string) => ({
-  queryKey: ["version-group", name],
-  queryFn: () => pokedex.getVersionGroupByName(name),
-  staleTime: 24 * 60 * 60 * 1000,
-});
 
 export const useVersionGroup = (name: string) =>
   useQuery({ ...versionGroupQuery(name), enabled: !!name });
@@ -17,7 +12,7 @@ export const useVersionGroupPokedexQuery = (gameVersionGroup: string) => {
   return useQuery({
     queryKey: ["version-group-pokedexes", gameVersionGroup],
     queryFn: async () => {
-      const versionGroup = await queryClient.fetchQuery(versionGroupQuery(gameVersionGroup));
+      const versionGroup = await queryClient.query(versionGroupQuery(gameVersionGroup));
       return Promise.all(versionGroup.pokedexes.map(({ name }) => pokedex.getPokedexByName(name)));
     },
     enabled: !!gameVersionGroup,

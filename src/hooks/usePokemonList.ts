@@ -1,8 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NamedAPIResourceList } from "pokeapi-js-wrapper";
 import pokedex from "../services/pokedexService";
+import { createVersionGroupAvailabilityChecker } from "../services/versionGroups";
 import usePokemonStore, { Generation, PokemonTypeName } from "../store";
-import { useVersionGroupPokedexes, versionGroupQuery } from "./useVersionGroups";
+import { useVersionGroupPokedexes } from "./useVersionGroups";
 
 const ALL_POKEMON_LIMIT = 10000;
 
@@ -61,7 +62,7 @@ const usePokemonList = ({ search = "", types: selectedTypes = [], generation, fi
           ? pokedex.getGenerationByName(generationLookup[generation])
           : Promise.resolve(undefined),
         filterByPokedex
-          ? queryClient.fetchQuery({
+          ? queryClient.query({
               queryKey: ["pokedex", 1],
               queryFn: () => pokedex.getPokedexByName(1),
               staleTime: 24 * 60 * 60 * 1000,
@@ -110,11 +111,11 @@ const usePokemonList = ({ search = "", types: selectedTypes = [], generation, fi
       });
 
       if (versionGroup) {
-        const selectedVersion = await queryClient.fetchQuery(versionGroupQuery(versionGroup));
+        const isVersionGroupAvailable = await createVersionGroupAvailabilityChecker(queryClient, versionGroup);
         const forms = await Promise.all(matches.map(async ({ pokemon, species }) => {
           if (pokemon.name === species) return true;
 
-          const form = await queryClient.fetchQuery({
+          const form = await queryClient.query({
             queryKey: ["pokemon-forms", pokemon.name],
             queryFn: () => pokedex.getPokemonFormByName(pokemon.name),
             staleTime: 24 * 60 * 60 * 1000,
@@ -122,8 +123,7 @@ const usePokemonList = ({ search = "", types: selectedTypes = [], generation, fi
           if (!form.version_group?.name) {
             throw new Error(`No introduction version is available for ${pokemon.name}.`);
           }
-          const introduced = await queryClient.fetchQuery(versionGroupQuery(form.version_group.name));
-          return introduced.order <= selectedVersion.order;
+          return isVersionGroupAvailable(form.version_group.name);
         }));
         matches = matches.filter((_, index) => forms[index]);
       }
