@@ -99,7 +99,7 @@ const GameVersionSelector = () => {
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M7 6h10a5 5 0 0 1 4.9 6l-.8 4a2.5 2.5 0 0 1-4.1 1.4L14.5 15h-5l-2.5 2.4A2.5 2.5 0 0 1 2.9 16l-.8-4A5 5 0 0 1 7 6Z" />
-          <path d="M6 10v4M4 12h4M16 11h.01M19 13h.01" strokeLinecap="round" />
+          <path d="M7 9v4M5 11h4M15 10h.01M18 12h.01" strokeLinecap="round" />
         </svg>
       </button>
       {open && createPortal(
