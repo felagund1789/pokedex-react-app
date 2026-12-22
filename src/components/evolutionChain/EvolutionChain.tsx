@@ -38,35 +38,39 @@ const EvolutionChain = ({ slug }: Props) => {
 
   if (!data) return null;
 
-  const forms: Record<string, string> = {};
-  if (pokemonForm && pokemonSpecies) {
-    const path = findPath(data.chain, pokemonSpecies.name);
-    if (path) {
-      forms[pokemonSpecies.name] = pokemonForm.name;
-      if ((pokemonForm.is_battle_only || pokemonForm.is_mega) && defaultForm) {
-        forms[pokemonSpecies.name] = defaultForm;
-      }
-      for (let i = path.length - 1; i > 0; i--) {
-        const method = path[i].evolution_details.find(
-          (details) => details.evolved_pokemon_form?.name === forms[path[i].species.name],
-        );
-        if (method?.required_pokemon_form) {
-          forms[path[i - 1].species.name] = method.required_pokemon_form.name;
-        }
-      }
-    }
-  }
-
   return (
     <div className="evolution-chain">
       <h2 className="title">Evolution</h2>
       <div className="evolution">
-        <EvolutionCard
-          species={data.chain.species}
-          evolvesTo={data.chain.evolves_to}
-          form={forms[data.chain.species.name]}
-          forms={forms}
-        />
+        {data.roots.map((root) => {
+          const forms: Record<string, string> = {};
+          if (pokemonForm && pokemonSpecies) {
+            const path = findPath(root, pokemonSpecies.name);
+            if (path) {
+              forms[pokemonSpecies.name] = pokemonForm.name;
+              if ((pokemonForm.is_battle_only || pokemonForm.is_mega) && defaultForm) {
+                forms[pokemonSpecies.name] = defaultForm;
+              }
+              for (let i = path.length - 1; i > 0; i--) {
+                const method = path[i].evolution_details.find(
+                  (details) => details.evolved_pokemon_form?.name === forms[path[i].species.name],
+                );
+                if (method?.required_pokemon_form) {
+                  forms[path[i - 1].species.name] = method.required_pokemon_form.name;
+                }
+              }
+            }
+          }
+          return (
+            <EvolutionCard
+              key={root.species.name}
+              species={root.species}
+              evolvesTo={root.evolves_to}
+              form={forms[root.species.name]}
+              forms={forms}
+            />
+          );
+        })}
       </div>
     </div>
   );

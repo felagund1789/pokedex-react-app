@@ -48,7 +48,7 @@ function Location() {
 }
 
 function renderChain(form = "mothim", species = "mothim") {
-  mocks.chain.mockReturnValue({ data: { chain }, error: null });
+  mocks.chain.mockReturnValue({ data: { roots: [chain] }, error: null });
   mocks.pokemon.mockReturnValue({ pokemonForm: { name: form }, pokemonSpecies: { name: species } });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
