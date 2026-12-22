@@ -9,6 +9,9 @@ const versionGroupLabel = (name: string) =>
   gameVersionGroups[name]?.map((version) => gameVersions[version] ?? version).join(" / ")
   ?? name.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 
+const versionGroupClass = (name: string) =>
+  `game-version--${name}${gameVersionGroups[name] ? " game-version--colored" : ""}`;
+
 const scrollToPokedex = (content: HTMLDivElement | null, heading: HTMLHeadingElement | null) => {
   if (content && heading) {
     content.scrollTop += heading.getBoundingClientRect().top - content.getBoundingClientRect().top;
@@ -120,13 +123,13 @@ const GameVersionSelector = () => {
               <div className="game-version-modal__list" role="group" aria-label="Game version">
                 <button type="button" aria-pressed={!gameVersionGroup} onClick={() => setGameVersionGroup("")}>All versions</button>
                 {savedGroupMissing && (
-                  <button type="button" aria-pressed="true" onClick={() => selectGameVersion(gameVersionGroup)}>
-                    {versionGroupLabel(gameVersionGroup)}
+                  <button type="button" className={versionGroupClass(gameVersionGroup)} aria-pressed="true" onClick={() => selectGameVersion(gameVersionGroup)}>
+                    {versionGroupLabel(gameVersionGroup).split("/").map((part) => (<div key={part}>{part.trim()}</div>))}
                   </button>
                 )}
                 {versionGroups?.available.map(({ name }) => (
-                  <button key={name} type="button" aria-pressed={gameVersionGroup === name} onClick={() => selectGameVersion(name)}>
-                    {versionGroupLabel(name)}
+                  <button key={name} type="button" className={versionGroupClass(name)} aria-pressed={gameVersionGroup === name} onClick={() => selectGameVersion(name)}>
+                    {versionGroupLabel(name).split("/").map((part) => (<div key={part}>{part.trim()}</div>))}
                   </button>
                 ))}
               </div>

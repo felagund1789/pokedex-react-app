@@ -241,6 +241,22 @@ describe("header navigation", () => {
     expect(localStorage.getItem("_gameVersionGroup")).toBe("");
   });
 
+  it("applies version group classes without changing unknown groups", async () => {
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
+    const redBlue = await screen.findByRole("button", { name: "Red / Blue" });
+    const yellow = screen.getByRole("button", { name: "Yellow" });
+    const unknown = screen.getByRole("button", { name: "New Game" });
+    expect(redBlue.classList.contains("game-version--red-blue")).toBe(true);
+    expect(redBlue.classList.contains("game-version--colored")).toBe(true);
+    expect(yellow.classList.contains("game-version--yellow")).toBe(true);
+    expect(unknown.classList.contains("game-version--colored")).toBe(false);
+    expect(screen.getByRole("button", { name: "All versions" }).className).toBe("");
+    fireEvent.click(redBlue);
+    expect(redBlue.getAttribute("aria-pressed")).toBe("true");
+    expect(redBlue.classList.contains("game-version--colored")).toBe(true);
+  });
+
   it("keeps the saved version visible and offers a retry if loading fails", async () => {
     usePokemonStore.getState().setGameVersionGroup("yellow");
     getVersionGroupsList.mockRejectedValueOnce(new Error("Network error"));
@@ -248,6 +264,8 @@ describe("header navigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Could not load game versions.");
     expect(screen.getByRole("button", { name: "Yellow" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Yellow" }).classList.contains("game-version--yellow")).toBe(true);
+    expect(screen.getByRole("button", { name: "Yellow" }).classList.contains("game-version--colored")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     await screen.findByRole("button", { name: "Red / Blue" });
     expect(screen.queryByRole("alert")).toBeNull();
@@ -275,6 +293,7 @@ describe("header navigation", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Red / Blue" }));
 
     await screen.findByRole("button", { name: "First Dex" });
+    expect(screen.getByRole("button", { name: "First Dex" }).classList.contains("game-version--colored")).toBe(false);
     expect(getVersionGroupByName).toHaveBeenCalledWith("red-blue");
     expect(getVersionGroupByName).toHaveBeenCalledTimes(3);
     expect(getPokedexByName.mock.calls.map(([name]) => name)).toEqual(["dex-one", "dex-two"]);
