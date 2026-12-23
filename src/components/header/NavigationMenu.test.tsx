@@ -14,6 +14,7 @@ vi.mock("../../hooks/useTheme", () => ({
 const getVersionGroupsList = vi.hoisted(() => vi.fn());
 const getVersionGroupByName = vi.hoisted(() => vi.fn());
 const getPokedexByName = vi.hoisted(() => vi.fn());
+const generation = { name: "generation-i", url: "https://pokeapi.co/api/v2/generation/1/" };
 vi.mock("../../services/pokedexService", () => ({
   default: { getVersionGroupsList, getVersionGroupByName, getPokedexByName },
 }));
@@ -22,7 +23,7 @@ beforeEach(() => {
   getVersionGroupsList.mockReset().mockResolvedValue({
     results: [{ name: "red-blue" }, { name: "yellow" }, { name: "new-game" }],
   });
-  getVersionGroupByName.mockReset().mockResolvedValue({ pokedexes: [{ name: "kanto" }] });
+  getVersionGroupByName.mockReset().mockResolvedValue({ pokedexes: [{ name: "kanto" }], generation });
   getPokedexByName.mockReset().mockImplementation((name: string) =>
     Promise.resolve({ name, names: [], pokemon_entries: [] })
   );
@@ -257,6 +258,31 @@ describe("header navigation", () => {
     expect(redBlue.classList.contains("game-version--colored")).toBe(true);
   });
 
+  it("groups versions by generation in generation order and keeps selection working", async () => {
+    getVersionGroupsList.mockResolvedValue({
+      results: [{ name: "gold-silver" }, { name: "red-blue" }, { name: "crystal" }, { name: "yellow" }],
+    });
+    getVersionGroupByName.mockImplementation((name: string) => Promise.resolve({
+      pokedexes: [{ name: "kanto" }],
+      generation: name === "gold-silver" || name === "crystal"
+        ? { name: "generation-ii", url: "https://pokeapi.co/api/v2/generation/2/" }
+        : generation,
+    }));
+    renderPage("/");
+    fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
+    const first = await screen.findByRole("group", { name: "Generation I" });
+    const second = screen.getByRole("group", { name: "Generation II" });
+    expect(within(first).getByRole("button", { name: /Red.*Blue/ })).toBeTruthy();
+    expect(within(first).getByRole("button", { name: "Yellow" })).toBeTruthy();
+    expect(within(second).getByRole("button", { name: /Gold.*Silver/ })).toBeTruthy();
+    expect(within(second).getByRole("button", { name: "Crystal" })).toBeTruthy();
+    const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
+    expect(headings).toEqual(["Game version", "Generation I", "Generation II"]);
+    expect(screen.getByRole("button", { name: "All versions" }).compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(within(second).getByRole("button", { name: "Crystal" }));
+    expect(localStorage.getItem("_gameVersionGroup")).toBe("crystal");
+  });
+
   it("keeps the saved version visible and offers a retry if loading fails", async () => {
     usePokemonStore.getState().setGameVersionGroup("yellow");
     getVersionGroupsList.mockRejectedValueOnce(new Error("Network error"));
@@ -286,7 +312,7 @@ describe("header navigation", () => {
       { name: "dex-one", names: [{ name: "First Dex", language: { name: "en" } }], pokemon_entries: [{ entry_number: 1 }] },
       { name: "dex-two", names: [], pokemon_entries: [] },
     ];
-    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })), generation });
     getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
     renderPage("/");
     fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
@@ -317,7 +343,7 @@ describe("header navigation", () => {
       { name: "first", names: [], pokemon_entries: [] },
       { name: "second", names: [], pokemon_entries: [] },
     ];
-    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })), generation });
     getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
     renderPage("/");
     fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
@@ -344,7 +370,7 @@ describe("header navigation", () => {
     ];
     let finishList: (value: { results: { name: string }[] }) => void = () => { throw new Error("Missing request"); };
     getVersionGroupsList.mockReturnValue(new Promise((resolve) => { finishList = resolve; }));
-    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })), generation });
     getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
     usePokemonStore.getState().setGameVersionGroup("red-blue");
     renderPage("/");
@@ -365,7 +391,7 @@ describe("header navigation", () => {
   it("loads a saved version before opening the menu and selects its only Pokédex", async () => {
     const dex = { name: "kanto", names: [], pokemon_entries: [] };
     usePokemonStore.getState().setGameVersionGroup("yellow");
-    getVersionGroupByName.mockResolvedValue({ pokedexes: [{ name: "kanto" }] });
+    getVersionGroupByName.mockResolvedValue({ pokedexes: [{ name: "kanto" }], generation });
     getPokedexByName.mockResolvedValue(dex);
     renderPage("/");
     await waitFor(() => expect(usePokemonStore.getState().pokedexes).toEqual([dex]));
@@ -383,7 +409,7 @@ describe("header navigation", () => {
     ];
     usePokemonStore.getState().setGameVersionGroup("yellow");
     usePokemonStore.getState().setSelectedPokedex("second");
-    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })), generation });
     getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
     renderPage("/");
     await waitFor(() => expect(usePokemonStore.getState().pokedexes).toEqual(dexes));
@@ -399,7 +425,7 @@ describe("header navigation", () => {
     ];
     usePokemonStore.getState().setGameVersionGroup("yellow");
     usePokemonStore.getState().setSelectedPokedex("removed");
-    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })) });
+    getVersionGroupByName.mockResolvedValue({ pokedexes: dexes.map(({ name }) => ({ name })), generation });
     getPokedexByName.mockImplementation((name: string) => Promise.resolve(dexes.find((dex) => dex.name === name)));
     renderPage("/");
     await waitFor(() => expect(usePokemonStore.getState().selectedPokedex).toBe("first"));
@@ -412,6 +438,7 @@ describe("header navigation", () => {
     const dex = { name: "new-dex", names: [], pokemon_entries: [] };
     getVersionGroupByName.mockImplementation((name: string) => Promise.resolve({
       pokedexes: [{ name: name === "red-blue" ? "old-dex" : "new-dex" }],
+      generation,
     }));
     getPokedexByName.mockImplementation((name: string) => name === "old-dex" ? oldRequest : Promise.resolve(dex));
     renderPage("/");
@@ -431,6 +458,7 @@ describe("header navigation", () => {
     });
     getVersionGroupByName.mockImplementation((name: string) => Promise.resolve({
       pokedexes: name === "red-blue" ? [{ name: "kanto" }] : [],
+      generation,
     }));
     renderPage("/");
     fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));
@@ -445,6 +473,7 @@ describe("header navigation", () => {
     getVersionGroupsList.mockResolvedValue({ results: [{ name: "red-blue" }, { name: "colosseum" }] });
     getVersionGroupByName.mockImplementation((name: string) => Promise.resolve({
       pokedexes: name === "colosseum" ? [] : [{ name: "kanto" }],
+      generation,
     }));
     renderPage("/");
     fireEvent.click(screen.getByRole("button", { name: "Choose game version" }));

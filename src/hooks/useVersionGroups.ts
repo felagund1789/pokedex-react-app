@@ -41,7 +41,11 @@ const useVersionGroups = (enabled: boolean) => {
       ));
       return {
         all: list.results,
-        available: list.results.filter((_, index) => groups[index].pokedexes.length > 0),
+        available: list.results.flatMap((entry, index) =>
+          groups[index].pokedexes.length > 0
+            ? [{ ...entry, generation: groups[index].generation }]
+            : []
+        ),
       };
     },
     enabled,

@@ -29,6 +29,11 @@ const GameVersionSelector = () => {
   const { data: versionGroups, isLoading, error, refetch } = useVersionGroups(open);
   useVersionGroupPokedexes(gameVersionGroup);
   const savedGroupMissing = gameVersionGroup && !versionGroups?.available.some(({ name }) => name === gameVersionGroup);
+  const generations = Array.from(new Map(versionGroups?.available.map(({ generation }) =>
+    [generation.name, generation]
+  )).values()).sort((a, b) =>
+    Number(a.url.split("/").filter(Boolean).pop()) - Number(b.url.split("/").filter(Boolean).pop())
+  );
 
   const close = useCallback(() => {
     setOpen(false);
@@ -127,12 +132,22 @@ const GameVersionSelector = () => {
                     {versionGroupLabel(gameVersionGroup).split("/").map((part) => (<div key={part}>{part.trim()}</div>))}
                   </button>
                 )}
-                {versionGroups?.available.map(({ name }) => (
-                  <button key={name} type="button" className={versionGroupClass(name)} aria-pressed={gameVersionGroup === name} onClick={() => selectGameVersion(name)}>
-                    {versionGroupLabel(name).split("/").map((part) => (<div key={part}>{part.trim()}</div>))}
-                  </button>
-                ))}
               </div>
+              {generations.map((generation) => {
+                const label = `Generation ${generation.name.replace(/^generation-/, "").toUpperCase()}`;
+                return (
+                  <section key={generation.name}>
+                    <h3>{label}</h3>
+                    <div className="game-version-modal__list" role="group" aria-label={label}>
+                      {versionGroups?.available.filter((group) => group.generation.name === generation.name).map(({ name }) => (
+                        <button key={name} type="button" className={versionGroupClass(name)} aria-pressed={gameVersionGroup === name} onClick={() => selectGameVersion(name)}>
+                          {versionGroupLabel(name).split("/").map((part) => (<div key={part}>{part.trim()}</div>))}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
               {isLoading && <p role="status">Loading game versions...</p>}
               {error && <p role="alert">Could not load game versions. <button type="button" onClick={() => void refetch()}>Retry</button></p>}
               {pokedexes.length > 1 && (
