@@ -1,4 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
+import { generations } from "../utils/generations";
 import pokedex from "./pokedexService";
 
 export const versionGroupQuery = (name: string) => ({
@@ -6,6 +7,14 @@ export const versionGroupQuery = (name: string) => ({
   queryFn: () => pokedex.getVersionGroupByName(name),
   staleTime: 24 * 60 * 60 * 1000,
 });
+
+export const compareGenerations = (first: string, second: string): number | undefined => {
+  const order = (name: string) =>
+    generations.findIndex((generation) => name === `generation-${generation.toLowerCase()}`);
+  const firstOrder = order(first);
+  const secondOrder = order(second);
+  return firstOrder < 0 || secondOrder < 0 ? undefined : firstOrder - secondOrder;
+};
 
 export const createVersionGroupAvailabilityChecker = async (
   queryClient: QueryClient,

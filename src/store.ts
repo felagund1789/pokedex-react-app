@@ -1,10 +1,11 @@
 import type { PokedexObject, Pokemon, PokemonForm, PokemonSpecies } from "pokeapi-js-wrapper";
 import { create } from "zustand";
 import types from "./assets/types";
+import { generations } from "./utils/generations";
 
-export type Generation = "I" | "II" | "III" | "IV" | "V" | "VI" | "VII" | "VIII" | "IX";
+export { generations };
+export type Generation = (typeof generations)[number];
 export type PokemonTypeName = keyof typeof types;
-export const generations: Generation[] = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 
 export type Language = "ja" | "ja-Hrkt" | "ko" | "fr" | "de" | "es" | "it" | "en" | "zh-Hans" | "zh-Hant";
 

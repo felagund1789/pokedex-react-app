@@ -1,9 +1,18 @@
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
-import { createVersionGroupAvailabilityChecker } from "./versionGroups";
+import { compareGenerations, createVersionGroupAvailabilityChecker } from "./versionGroups";
 
 const api = vi.hoisted(() => ({ getVersionGroupByName: vi.fn() }));
 vi.mock("./pokedexService", () => ({ default: api }));
+
+describe("compareGenerations", () => {
+  it("orders known generations and rejects unknown names", () => {
+    expect(compareGenerations("generation-v", "generation-vi")).toBeLessThan(0);
+    expect(compareGenerations("generation-vi", "generation-vi")).toBe(0);
+    expect(compareGenerations("generation-vii", "generation-vi")).toBeGreaterThan(0);
+    expect(compareGenerations("unknown", "generation-vi")).toBeUndefined();
+  });
+});
 
 describe("createVersionGroupAvailabilityChecker", () => {
   it("compares version order and queries each group only once, including concurrent checks", async () => {
