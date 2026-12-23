@@ -9,6 +9,27 @@ type PokemonWithCries = Pokemon & {
   cries?: { latest: string | null; legacy: string | null };
 };
 
+type PokemonTypeEntry = { slot: number; type: { name: string } };
+
+const selectTypesBySlot = (
+  currentTypes: PokemonTypeEntry[] | undefined,
+  pastTypes?: PokemonTypeEntry[],
+) => {
+  const typesBySlot = new Map(currentTypes?.map(({ slot, type }) => [slot, type.name]) ?? []);
+  if (pastTypes) {
+    const pastSlots = new Set(pastTypes.map(({ slot }) => slot));
+    for (const slot of typesBySlot.keys()) {
+      if (!pastSlots.has(slot)) typesBySlot.delete(slot);
+    }
+    for (const { slot, type } of pastTypes) {
+      typesBySlot.set(slot, type.name);
+    }
+  }
+  return Array.from(typesBySlot)
+    .sort(([firstSlot], [secondSlot]) => firstSlot - secondSlot)
+    .map(([, name]) => name);
+};
+
 const usePokemonInfo = (slug: string) => {
   const queryClient = useQueryClient();
   const language = usePokemonStore((state) => state.language);
@@ -77,7 +98,7 @@ const usePokemonInfo = (slug: string) => {
           compareGenerations(first.generation.name, second.generation.name) ?? 0
         )[0]
         : undefined;
-      return (pastTypes?.types ?? pokemonForm?.types)?.map((type) => type.type.name) ?? [];
+      return selectTypesBySlot(pokemonForm?.types, pastTypes?.types);
     },
     [pokemon, pokemonForm, versionGroup],
   );

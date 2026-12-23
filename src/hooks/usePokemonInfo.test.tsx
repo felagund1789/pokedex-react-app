@@ -74,8 +74,13 @@ beforeEach(() => {
   api.getPokemonByName.mockImplementation(async (name: string) => pokemon(name));
   api.getPokemonSpeciesByName.mockResolvedValue(species);
   api.getGenerationByName.mockResolvedValue(generation);
+  const versionGenerations: Record<string, string> = {
+    "before-fairy": "generation-v",
+    "generation-i": "generation-i",
+    "generation-ii": "generation-ii",
+  };
   api.getVersionGroupByName.mockImplementation(async (name: string) => ({
-    generation: { name: name === "before-fairy" ? "generation-v" : "generation-vi" },
+    generation: { name: versionGenerations[name] ?? "generation-vi" },
   }));
   api.getTypeByName.mockResolvedValue({
     damage_relations: { no_damage_from: [], double_damage_from: [], half_damage_from: [] },
@@ -109,6 +114,34 @@ describe("usePokemonInfo", () => {
 
     act(() => usePokemonStore.setState({ gameVersionGroup: "after-fairy" }));
     await waitFor(() => expect(hook.result.current.types).toEqual(["fairy"]));
+  });
+
+  it("removes current type slots that did not exist in the selected generation", async () => {
+    api.getPokemonFormByName.mockResolvedValue({
+      ...form("magnemite"),
+      types: [
+        { slot: 1, type: { name: "electric" } },
+        { slot: 2, type: { name: "steel" } },
+      ],
+    });
+    api.getPokemonByName.mockResolvedValue({
+      ...pokemon("magnemite"),
+      types: [
+        { slot: 1, type: { name: "electric" } },
+        { slot: 2, type: { name: "steel" } },
+      ],
+      past_types: [{
+        generation: { name: "generation-i" },
+        types: [{ slot: 1, type: { name: "electric" } }],
+      }],
+    });
+    usePokemonStore.setState({ gameVersionGroup: "generation-i" });
+
+    const hook = renderHook(() => usePokemonInfo("magnemite"), { wrapper: wrapper(client()) });
+    await waitFor(() => expect(hook.result.current.types).toEqual(["electric"]));
+
+    act(() => usePokemonStore.setState({ gameVersionGroup: "generation-ii" }));
+    await waitFor(() => expect(hook.result.current.types).toEqual(["electric", "steel"]));
   });
 
   it("shares in-flight requests across consumers and the evolution hook, then reuses the store", async () => {
