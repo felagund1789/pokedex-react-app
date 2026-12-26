@@ -1,6 +1,6 @@
 import { PokemonSpecies } from "pokeapi-js-wrapper";
 import usePokemonStore from "../store";
-import stringSimilarity from "../utils/stringSimilarity";
+import { useVersionGroup } from "./useVersionGroups";
 
 interface Props {
   species?: PokemonSpecies;
@@ -13,30 +13,22 @@ const sanitizeFlavorText = (flavorText: string): string => {
     .replace(/[\n\f]/g, " ");
 };
 
-const removeSimilarDescriptions = (texts: string[] | undefined) => {
-  if (texts) {
-    for (let i = 0; i < texts.length; i++) {
-      for (let j = i + 1; j < texts.length; j++) {
-        if (stringSimilarity(texts[i], texts[j]) > 0.9) {
-          texts.splice(j, 1);
-          j--;
-        }
-      }
-    }
-  }
-};
-
 const usePokemonDescription = ({ species }: Props) => {
   const language = usePokemonStore((state) => state.language);
+  const gameVersionGroup = usePokemonStore((state) => state.gameVersionGroup);
+  const { data: versionGroup, isLoading, error, refetch } = useVersionGroup(gameVersionGroup);
 
-  const texts = species?.flavor_text_entries
-    ?.filter((entry) => entry.language.name === language)
-    .map((entry) => sanitizeFlavorText(entry.flavor_text));
+  const descriptions = species?.flavor_text_entries
+    ?.filter((entry) =>
+      entry.language.name === language &&
+      (!gameVersionGroup || versionGroup?.versions.some((version) => version.name === entry.version.name))
+    )
+    .map((entry) => ({
+      version: entry.version.name,
+      text: sanitizeFlavorText(entry.flavor_text),
+    })) ?? [];
 
-  // Remove descriptions that have a similarity > 0.9
-  removeSimilarDescriptions(texts);
-
-  return [...new Set(texts)];
+  return { descriptions, isLoading, error, refetch };
 };
 
 export default usePokemonDescription;

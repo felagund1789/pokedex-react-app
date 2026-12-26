@@ -21,7 +21,14 @@ header img {
   box-sizing: border-box;
   padding: 0.5rem;
   height: 8rem;
+  max-width: 100%;
+  min-width: 0;
+  object-fit: contain;
   transition: all 0.1s;
+}
+
+header > a {
+  min-width: 0;
 }
 
 header.collapsed img {
@@ -107,6 +114,11 @@ header.collapsed img {
   background: var(--subtle-background-color);
 }
 
+.navigation-sidebar hr {
+  color: var(--text-color);
+  border-color: var(--subtle-background-color);
+}
+
 .navigation-sidebar__footer {
   margin-top: 2rem;
   font-size: 0.875rem;
@@ -126,14 +138,24 @@ header.collapsed img {
   text-decoration: underline;
 }
 
+.navigation-sidebar__footer a svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+}
+
 @media (max-width: 36rem) {
   .navigation-sidebar {
     width: 100%;
-    font-size: 2rem;
+    font-size: 1.75rem;
+  }
+
+  .navigation-sidebar__footer {
+    font-size: 1.25rem;
   }
 
   .navigation-sidebar__heading button {
-    font-size: 3rem;
+    font-size: 2.5rem;
   }
 
   .navigation-toggle {

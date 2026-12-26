@@ -1,3 +1,4 @@
+import usePokemonStore from "../store";
 import usePokemonSpecies from "./usePokemonSpecies";
 
 interface Props {
@@ -5,10 +6,10 @@ interface Props {
 }
 
 const usePokedexNumber = ({ slug }: Props) => {
-  const pokedex = "national";
+  const selectedPokedex = usePokemonStore((state) => state.selectedPokedex);
   const { data } = usePokemonSpecies({ slug });
 
-  return data?.pokedex_numbers.find((number) => number.pokedex.name === pokedex)
+  return data?.pokedex_numbers.find((number) => number.pokedex.name === selectedPokedex)
     ?.entry_number;
 };
 

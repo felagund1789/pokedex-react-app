@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { EvolutionChain } from "pokeapi-js-wrapper";
-import pokedex from "../services/pokedexService";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { evolutionChainQuery } from "../services/evolutionChains";
+import usePokemonStore from "../store";
 import usePokemonInfo from "./usePokemonInfo";
 
 interface Props {
@@ -8,15 +8,14 @@ interface Props {
 }
 
 const useEvolutionChain = ({ slug }: Props) => {
-  const { pokemonSpecies } = usePokemonInfo(slug); 
+  const { pokemonSpecies } = usePokemonInfo(slug);
+  const queryClient = useQueryClient();
+  const versionGroup = usePokemonStore((state) => state.gameVersionGroup);
+  const url = pokemonSpecies?.evolution_chain?.url ?? "";
 
-  return useQuery<EvolutionChain, Error>({
-    queryKey: ["evolution-chain", pokemonSpecies?.evolution_chain.url],
-    queryFn: () =>
-      pokemonSpecies && pokemonSpecies.evolution_chain
-        ? pokedex.resource(pokemonSpecies.evolution_chain.url)
-        : Promise.resolve(null),
-    staleTime: 24 * 60 * 60 * 1000, // 24 hours
+  return useQuery({
+    ...evolutionChainQuery(queryClient, url, versionGroup),
+    enabled: !!url,
   });
 };
 

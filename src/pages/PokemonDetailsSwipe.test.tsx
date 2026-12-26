@@ -10,6 +10,7 @@ import TypePage from "./TypePage";
 const mocks = vi.hoisted(() => ({
   usePokemonList: vi.fn(),
   usePokemonInfo: vi.fn<(slug: string) => { loading?: boolean; error?: Error }>(() => ({})),
+  usePokemonStore: vi.fn(),
   reducedMotion: false,
 }));
 vi.mock("framer-motion", async (importOriginal) => ({
@@ -18,6 +19,7 @@ vi.mock("framer-motion", async (importOriginal) => ({
 }));
 vi.mock("../hooks/usePokemonList", () => ({ default: mocks.usePokemonList }));
 vi.mock("../hooks/usePokemonInfo", () => ({ default: mocks.usePokemonInfo }));
+vi.mock("../store", () => ({ default: mocks.usePokemonStore }));
 vi.mock("../hooks/usePokemonColor", () => ({ default: () => undefined }));
 vi.mock("../hooks/useMasonryGrid", () => ({ default: () => {} }));
 vi.mock("../components/header/PageHeader", () => ({ default: () => <header /> }));
@@ -98,6 +100,8 @@ beforeEach(() => {
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   const results = Array.from({ length: 22 }, (_, index) => ({ name: `pokemon-${index}`, url: "" }));
   mocks.usePokemonList.mockReturnValue({ data: { results }, isLoading: false, isFetching: false });
+  mocks.usePokemonInfo.mockReturnValue({});
+  mocks.usePokemonStore.mockReturnValue({ favorites: new Set(), pokedexMode: false });
 });
 
 afterEach(() => {
@@ -107,7 +111,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   mocks.usePokemonList.mockReset();
   mocks.usePokemonInfo.mockReset();
-  mocks.usePokemonInfo.mockReturnValue({});
+  mocks.usePokemonStore.mockReset();
   mocks.reducedMotion = false;
 });
 
@@ -130,8 +134,8 @@ describe("Pokémon details swiping", () => {
   });
 
   it("uses the favorites order, including favorites beyond the first page", async () => {
-    const favorites = Array.from({ length: 21 }, (_, index) => `favorite-${index}`);
-    localStorage.setItem("favorites", JSON.stringify(favorites));
+    const favorites = new Set(Array.from({ length: 21 }, (_, index) => `favorite-${index}`));
+    mocks.usePokemonStore.mockReturnValue({ favorites });
     renderPages("/favorites");
     fireEvent.click(screen.getByText("favorite-19"));
     swipe(currentPokemon(), 200, 80);

@@ -4,11 +4,13 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import type { ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import usePokemonStore from "../store";
 import EvolutionChainsPage from "./EvolutionChainsPage";
 
 const api = vi.hoisted(() => ({
   getEvolutionChainsList: vi.fn(),
   resource: vi.fn(),
+  getVersionGroupByName: vi.fn(),
 }));
 
 vi.mock("../services/pokedexService", () => ({ default: api }));
@@ -30,11 +32,12 @@ vi.mock("react-infinite-scroll-component", () => ({
 }));
 
 const resource = (name: string) => ({ name, url: name });
-const method = (label: string, required?: string, evolved?: string) => ({
+const method = (label: string, required?: string, evolved?: string, version?: string) => ({
   label,
   trigger: resource("level-up"),
   required_pokemon_form: required ? resource(required) : null,
   evolved_pokemon_form: evolved ? resource(evolved) : null,
+  version_group: version ? resource(version) : null,
 });
 interface Node {
   species: ReturnType<typeof resource>;
@@ -47,15 +50,24 @@ const node = (name: string, details: Node["evolution_details"] = [], children: N
   evolves_to: children,
 });
 
+const introductions = new Map<string, string>();
 const useChains = (...roots: Node[]) => {
   api.getEvolutionChainsList.mockResolvedValue({
     results: roots.map((_, index) => ({ url: `chain-${index}` })),
     next: null,
   });
   api.resource.mockImplementation(async (url: string) => {
-    const index = Number(url.replace("chain-", ""));
-    if (!url.startsWith("chain-") || !roots[index]) throw new Error(`Unknown resource: ${url}`);
-    return { chain: roots[index] };
+    if (url.startsWith("chain-")) {
+      const index = Number(url.replace("chain-", ""));
+      if (!roots[index]) throw new Error(`Unknown resource: ${url}`);
+      return { chain: roots[index] };
+    }
+    if (url.startsWith("pokemon:")) return { forms: [resource(`form:${url.slice(8)}`)] };
+    if (url.startsWith("form:")) {
+      const name = url.slice(5);
+      return { name, is_default: true, version_group: resource(introductions.get(name) ?? "old") };
+    }
+    return { varieties: [{ is_default: true, pokemon: resource(`pokemon:${url}`) }] };
   });
 };
 
@@ -76,6 +88,8 @@ const pokemonIn = (chain: HTMLElement) =>
   within(chain).getAllByRole("button").map((button) => button.textContent);
 
 beforeEach(() => {
+  introductions.clear();
+  usePokemonStore.setState({ gameVersionGroup: "" });
   useChains();
 });
 
@@ -226,5 +240,85 @@ describe("EvolutionChainsPage", () => {
       ["slowpoke", "slowbro", "slowking"],
       ["slowpoke-galar", "slowbro-galar", "slowking-galar"],
     ]);
+  });
+
+  it("filters methods and branches by introduction version, and updates when the version changes", async () => {
+    useChains(node("source", [], [
+      node("middle", [
+        method("old", undefined, undefined, "old"),
+        method("new alternate", "source-alternate", "middle-alternate", "new"),
+      ], [
+        node("later", [method("later method", undefined, undefined, "new")]),
+        node("unversioned", [method("unversioned method")]),
+        node("no-details"),
+      ]),
+      node("future", [method("future method", undefined, undefined, "new")]),
+    ]));
+    const orders: Record<string, number> = { old: 1, new: 2 };
+    api.getVersionGroupByName.mockImplementation(async (name: string) => ({ order: orders[name] }));
+    usePokemonStore.setState({ gameVersionGroup: "old" });
+    renderPage();
+
+    expect(await screen.findByText("old")).toBeTruthy();
+    expect(screen.getByText("unversioned")).toBeTruthy();
+    expect(screen.getByText("no-details")).toBeTruthy();
+    expect(screen.queryByText("future")).toBeNull();
+    expect(screen.queryByText("later")).toBeNull();
+    expect(screen.queryByText("source-alternate")).toBeNull();
+
+    usePokemonStore.setState({ gameVersionGroup: "new" });
+    expect(await screen.findByText("source-alternate")).toBeTruthy();
+    expect(screen.getAllByText("later").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("future").length).toBeGreaterThan(0);
+
+    usePokemonStore.setState({ gameVersionGroup: "old" });
+    await waitFor(() => expect(screen.queryByText("source-alternate")).toBeNull());
+    usePokemonStore.setState({ gameVersionGroup: "" });
+    await waitFor(() => expect(screen.getByText("source-alternate")).toBeTruthy());
+    expect(api.resource.mock.calls.filter(([url]) => url === "chain-0")).toHaveLength(1);
+  });
+
+  it("reports a version group lookup failure", async () => {
+    useChains(node("source", [], [node("target", [method("method", undefined, undefined, "missing")])]));
+    api.getVersionGroupByName.mockImplementation(async (name: string) => {
+      if (name === "missing") throw new Error("Version unavailable");
+      return { order: 1 };
+    });
+    usePokemonStore.setState({ gameVersionGroup: "old" });
+    renderPage();
+    expect((await screen.findByRole("alert")).textContent).toContain("Version unavailable");
+    expect(screen.queryByText("target")).toBeNull();
+  });
+
+  it("promotes all available descendants of an unavailable root", async () => {
+    useChains(
+      node("pichu", [], [node("pikachu", [method("friendship", undefined, undefined, "new")], [
+        node("raichu", [method("stone", undefined, undefined, "old")]),
+      ])]),
+      node("tyrogue", [], [
+        node("hitmonlee", [method("lee", undefined, undefined, "new")]),
+        node("hitmonchan", [method("chan", undefined, undefined, "new")]),
+        node("hitmontop", [method("top", undefined, undefined, "new")]),
+      ]),
+      node("future", [], []),
+    );
+    for (const name of ["pichu", "tyrogue", "hitmontop", "future"]) introductions.set(name, "new");
+    api.getVersionGroupByName.mockImplementation(async (name: string) => ({ order: name === "old" ? 1 : 2 }));
+    usePokemonStore.setState({ gameVersionGroup: "old" });
+    renderPage();
+
+    expect(await screen.findByText("raichu")).toBeTruthy();
+    expect(await screen.findByText("hitmonchan")).toBeTruthy();
+    expect(displayedChains().map(pokemonIn)).toEqual([
+      ["pikachu", "raichu"], ["hitmonlee"], ["hitmonchan"],
+    ]);
+    expect(screen.queryByText("pichu")).toBeNull();
+    expect(screen.queryByText("tyrogue")).toBeNull();
+    expect(screen.queryByText("hitmontop")).toBeNull();
+    expect(screen.queryByText("future")).toBeNull();
+
+    usePokemonStore.setState({ gameVersionGroup: "" });
+    expect(await screen.findByText("pichu")).toBeTruthy();
+    expect(await screen.findByText("tyrogue")).toBeTruthy();
   });
 });

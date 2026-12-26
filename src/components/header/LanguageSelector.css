@@ -1,0 +1,27 @@
+.language-selector {
+  width: 8rem;
+  height: 2.5rem;
+  padding: 4px 8px;
+  color: var(--header-text-color);
+  background-color: var(--header-background-color);
+  border-radius: var(--card-border-radius);
+  border: none;
+  font-size: 1rem;
+  margin-right: 1rem;
+  cursor: pointer;
+}
+
+.language-selector option {
+  color: var(--heading-color);
+}
+
+.language-selector:focus {
+  outline: none;
+}
+
+@media (max-width: 70rem) {
+  .language-selector {
+    width: 12rem;
+    font-size: 1.5rem;
+  }
+}

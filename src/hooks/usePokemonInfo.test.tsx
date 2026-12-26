@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
   getPokemonByName: vi.fn(),
   getPokemonSpeciesByName: vi.fn(),
   getGenerationByName: vi.fn(),
+  getVersionGroupByName: vi.fn(),
   getTypeByName: vi.fn(),
   resource: vi.fn(),
 }));
@@ -61,17 +62,26 @@ function client() {
 }
 
 beforeEach(() => {
-  usePokemonStore.setState({ pokemonMap: new Map(), language: "en" });
+  usePokemonStore.setState({ pokemonMap: new Map(), language: "en", gameVersionGroup: "" });
   api.getPokemonFormByName.mockReset();
   api.getPokemonByName.mockReset();
   api.getPokemonSpeciesByName.mockReset();
   api.getGenerationByName.mockReset();
+  api.getVersionGroupByName.mockReset();
   api.getTypeByName.mockReset();
   api.resource.mockReset();
   api.getPokemonFormByName.mockImplementation(async (slug: string) => form(slug));
   api.getPokemonByName.mockImplementation(async (name: string) => pokemon(name));
   api.getPokemonSpeciesByName.mockResolvedValue(species);
   api.getGenerationByName.mockResolvedValue(generation);
+  const versionGenerations: Record<string, string> = {
+    "before-fairy": "generation-v",
+    "generation-i": "generation-i",
+    "generation-ii": "generation-ii",
+  };
+  api.getVersionGroupByName.mockImplementation(async (name: string) => ({
+    generation: { name: versionGenerations[name] ?? "generation-vi" },
+  }));
   api.getTypeByName.mockResolvedValue({
     damage_relations: { no_damage_from: [], double_damage_from: [], half_damage_from: [] },
   });
@@ -84,6 +94,56 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("usePokemonInfo", () => {
+  it("uses the historical type for the selected version generation", async () => {
+    api.getPokemonFormByName.mockResolvedValue({
+      ...form("clefairy"),
+      types: [{ type: { name: "fairy" } }],
+    });
+    api.getPokemonByName.mockResolvedValue({
+      ...pokemon("clefairy"),
+      types: [{ slot: 1, type: { name: "fairy" } }],
+      past_types: [{
+        generation: { name: "generation-v" },
+        types: [{ slot: 1, type: { name: "normal" } }],
+      }],
+    });
+    usePokemonStore.setState({ gameVersionGroup: "before-fairy" });
+
+    const hook = renderHook(() => usePokemonInfo("clefairy"), { wrapper: wrapper(client()) });
+    await waitFor(() => expect(hook.result.current.types).toEqual(["normal"]));
+
+    act(() => usePokemonStore.setState({ gameVersionGroup: "after-fairy" }));
+    await waitFor(() => expect(hook.result.current.types).toEqual(["fairy"]));
+  });
+
+  it("removes current type slots that did not exist in the selected generation", async () => {
+    api.getPokemonFormByName.mockResolvedValue({
+      ...form("magnemite"),
+      types: [
+        { slot: 1, type: { name: "electric" } },
+        { slot: 2, type: { name: "steel" } },
+      ],
+    });
+    api.getPokemonByName.mockResolvedValue({
+      ...pokemon("magnemite"),
+      types: [
+        { slot: 1, type: { name: "electric" } },
+        { slot: 2, type: { name: "steel" } },
+      ],
+      past_types: [{
+        generation: { name: "generation-i" },
+        types: [{ slot: 1, type: { name: "electric" } }],
+      }],
+    });
+    usePokemonStore.setState({ gameVersionGroup: "generation-i" });
+
+    const hook = renderHook(() => usePokemonInfo("magnemite"), { wrapper: wrapper(client()) });
+    await waitFor(() => expect(hook.result.current.types).toEqual(["electric"]));
+
+    act(() => usePokemonStore.setState({ gameVersionGroup: "generation-ii" }));
+    await waitFor(() => expect(hook.result.current.types).toEqual(["electric", "steel"]));
+  });
+
   it("shares in-flight requests across consumers and the evolution hook, then reuses the store", async () => {
     let resolveForm!: (value: ReturnType<typeof form>) => void;
     api.getPokemonFormByName.mockReturnValue(new Promise((resolve) => { resolveForm = resolve; }));

@@ -1,11 +1,13 @@
-import { useInfiniteQuery, useQueries } from "@tanstack/react-query";
-import type { EvolutionChain, NamedAPIResource } from "pokeapi-js-wrapper";
+import { useInfiniteQuery, useQueries, useQueryClient } from "@tanstack/react-query";
+import type { NamedAPIResource } from "pokeapi-js-wrapper";
 import { useEffect } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import EvolutionCard from "../components/evolution/EvolutionCard";
 import PageHeader from "../components/header/PageHeader";
 import Loading from "../components/loading/Loading";
+import { evolutionChainQuery } from "../services/evolutionChains";
 import pokedex from "../services/pokedexService";
+import usePokemonStore from "../store";
 import "./EvolutionChainsPage.css";
 
 const PAGE_SIZE = 20;
@@ -81,6 +83,8 @@ const getAlternateForms = (root: EvolutionNode) => {
 };
 
 const EvolutionChainsPage = () => {
+  const queryClient = useQueryClient();
+  const versionGroup = usePokemonStore((state) => state.gameVersionGroup);
   const chains = useInfiniteQuery({
     queryKey: ["evolution-chain-list"],
     queryFn: ({ pageParam }) => pokedex.getEvolutionChainsList({ offset: pageParam, limit: PAGE_SIZE }),
@@ -91,11 +95,7 @@ const EvolutionChainsPage = () => {
   });
   const resources = chains.data?.pages.flatMap(({ results }) => results) ?? [];
   const details = useQueries({
-    queries: resources.map(({ url }) => ({
-      queryKey: ["evolution-chain", url],
-      queryFn: async (): Promise<EvolutionChain> => pokedex.resource(url),
-      staleTime,
-    })),
+    queries: resources.map(({ url }) => evolutionChainQuery(queryClient, url, versionGroup)),
   });
   const loadingDetails = details.some(({ isLoading }) => isLoading);
   const detailError = details.find(({ error }) => error)?.error;
@@ -123,24 +123,21 @@ const EvolutionChainsPage = () => {
           loader={<p>Loading more evolution chains...</p>}
         >
           {details.map(({ data }, index) => {
-            if (!data) return null;
-            const alternateForms = getAlternateForms(data.chain);
+            if (!data || !data.roots.length) return null;
             return (
               <section key={resources[index].url} className="evolution-chains-list__group">
-                <EvolutionCard
-                  species={data.chain.species}
-                  evolvesTo={data.chain.evolves_to}
-                  forms={{}}
-                />
-                {alternateForms.map(([key, forms]) => (
-                  <EvolutionCard
-                    key={key}
-                    species={data.chain.species}
-                    evolvesTo={data.chain.evolves_to}
-                    form={forms[data.chain.species.name]}
-                    forms={forms}
-                  />
-                ))}
+                {data.roots.flatMap((root) => [
+                  <EvolutionCard key={root.species.name} species={root.species} evolvesTo={root.evolves_to} forms={{}} />,
+                  ...getAlternateForms(root).map(([key, forms]) => (
+                    <EvolutionCard
+                      key={`${root.species.name}:${key}`}
+                      species={root.species}
+                      evolvesTo={root.evolves_to}
+                      form={forms[root.species.name]}
+                      forms={forms}
+                    />
+                  )),
+                ])}
               </section>
             );
           })}

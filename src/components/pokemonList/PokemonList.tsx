@@ -3,7 +3,7 @@ import InfiniteScroll from "react-infinite-scroll-component";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import types from "../../assets/types";
 import usePokemonList from "../../hooks/usePokemonList";
-import { generations, Generation, PokemonTypeName } from "../../store";
+import usePokemonStore, { Generation, generations, PokemonTypeName } from "../../store";
 import Loading from "../loading/Loading";
 import PokemonCard from "../pokemonCard/PokemonCard";
 import PokemonCardSkeleton from "../pokemonCard/PokemonCardSkeleton";
@@ -52,7 +52,8 @@ const PokemonList = () => {
   const generationParam = searchParams.get("generation");
   const selectedType = isValidType(typeParam) ? typeParam : undefined;
   const selectedGeneration = isValidGeneration(generationParam) ? generationParam : undefined;
-  const filterKey = `${searchText}|${selectedType ?? ""}|${selectedGeneration ?? ""}`;
+  const { pokedexMode, gameVersionGroup, selectedPokedex } = usePokemonStore();
+  const filterKey = `${searchText}|${selectedType ?? ""}|${selectedGeneration ?? ""}|${gameVersionGroup}|${selectedPokedex}`;
   const savedListStateRef = useRef<SavedListState | null>(readSavedListState());
   const previousFilterKeyRef = useRef(filterKey);
   const hasRestoredScrollRef = useRef(false);
@@ -128,6 +129,7 @@ const PokemonList = () => {
     search: searchText,
     types: selectedType ? [selectedType] : [],
     generation: selectedGeneration,
+    filterByPokedex: true,
   });
 
   useEffect(() => {
@@ -239,6 +241,7 @@ const PokemonList = () => {
           <PokemonCard
             key={pokemon.name}
             slug={pokemon.name}
+            pokedexMode={pokedexMode}
             onClick={() => {
               persistListState(visibleCount, window.scrollY);
               navigate(`/pokemon/${pokemon.name}`, {

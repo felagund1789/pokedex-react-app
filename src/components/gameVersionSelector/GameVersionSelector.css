@@ -1,0 +1,193 @@
+.game-version-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  margin: 0 0.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.game-version-toggle:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.game-version-toggle svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.game-version-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.game-version-modal__box {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(90vw, 48rem);
+  max-height: 90vh;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: var(--bg-color);
+  color: var(--heading-color);
+  text-align: left;
+}
+
+.game-version-modal__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0 1rem 0;
+}
+
+.game-version-modal__heading h2 {
+  margin: 0;
+}
+
+.game-version-modal__heading button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 2rem;
+  cursor: pointer;
+}
+
+.game-version-modal__content {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem 0.25rem 0 0;
+}
+
+.game-version-modal__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+.game-version-modal__list button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(37, 61, 91, 0.16);
+  border-radius: var(--card-border-radius);
+  background-color: var(--surface-background-color);
+  color: var(--dark-text-color);
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.game-version-modal__list button:hover {
+  background: var(--subtle-background-color);
+}
+
+.game-version-modal__list button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--heading-color);
+}
+
+.game-version-modal__list button:focus-visible {
+  outline: 3px solid var(--heading-color);
+  outline-offset: 2px;
+}
+
+.game-version-modal__list button.game-version--colored {
+  background: linear-gradient(90deg, var(--version-color, #ddd) 50%, var(--version-color-second, var(--version-color, #ddd)) 50%);
+  border-color: var(--surface-color);
+  color: #000;
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+/* If there is only one item in the row, stretch it across both columns */
+.game-version-modal__list button.game-version--colored > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.game-version-modal__list button.game-version--colored:hover {
+  filter: brightness(1.05);
+}
+
+.game-version-modal__list button.game-version--colored[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--heading-color);
+}
+
+.game-version-modal__list button.game-version--colored:focus-visible {
+  outline: 3px solid var(--heading-color);
+  outline-offset: 2px;
+}
+
+.game-version--red-blue { --version-color: #f7776e; --version-color-second: #75b6ee; }
+.game-version--yellow { --version-color: #ffd866; }
+.game-version--gold-silver { --version-color: #e4cd81; --version-color-second: #a7b5be; }
+.game-version--crystal { --version-color: #7cdcea; }
+.game-version--ruby-sapphire { --version-color: #f17374; --version-color-second: #928fd6; }
+.game-version--emerald { --version-color: #7fe7b4; }
+.game-version--firered-leafgreen { --version-color: #f7776e; --version-color-second: #94d196; }
+.game-version--diamond-pearl { --version-color: #73e4f4; --version-color-second: #cc8fd5; }
+.game-version--platinum { --version-color: #beb5a6; }
+.game-version--heartgold-soulsilver { --version-color: #e4cd81; --version-color-second: #a7b5be; }
+.game-version--black-white,
+.game-version--black-2-white-2 { --version-color: #7a7a7a; --version-color-second: #ddd; }
+.game-version--x-y { --version-color: #89a9dc; --version-color-second: #f37189; }
+.game-version--omega-ruby-alpha-sapphire { --version-color: #f17374; --version-color-second: #928fd6; }
+.game-version--sun-moon { --version-color: #fabd6c; --version-color-second: #77cbef; }
+.game-version--ultra-sun-ultra-moon { --version-color: #f19774; --version-color-second: #bb93d2; }
+.game-version--lets-go-pikachu-lets-go-eevee { --version-color: #f7d372; --version-color-second: #e8b07f; }
+.game-version--sword-shield { --version-color: #66cfff; --version-color-second: #ff67a4; }
+.game-version--brilliant-diamond-shining-pearl { --version-color: #73e4f4; --version-color-second: #cc8fd5; }
+.game-version--legends-arceus { --version-color: #84bfe1; }
+.game-version--scarlet-violet,
+.game-version--the-teal-mask,
+.game-version--the-indigo-disk { --version-color: #f47771; --version-color-second: #968bda; }
+.game-version--red-green-japan { --version-color: #f7776e; --version-color-second: #94d196; }
+.game-version--blue-japan { --version-color: #75b6ee; }
+.game-version--legends-za { --version-color: #92d3ab; }
+
+/* These groups have no corresponding colours in the reference images. */
+.game-version--colosseum,
+.game-version--xd,
+.game-version--the-isle-of-armor,
+.game-version--the-crown-tundra,
+.game-version--mega-dimension,
+.game-version--champions { --version-color: #ddd; }
+
+@media (max-width: 36rem) {
+  .game-version-toggle {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .game-version-toggle svg {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .game-version-modal__box {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+  }
+
+  .game-version-modal__list button{
+    font-size: 1.5rem;
+  }
+}

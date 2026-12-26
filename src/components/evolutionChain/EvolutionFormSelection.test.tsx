@@ -46,7 +46,7 @@ function Location() {
 }
 
 function renderChain(form: string, species: string, chain: Node) {
-  mocks.chain.mockReturnValue({ data: { chain }, error: null });
+  mocks.chain.mockReturnValue({ data: { roots: [chain] }, error: null });
   mocks.pokemon.mockReturnValue({ pokemonForm: { name: form }, pokemonSpecies: { name: species } });
   return render(
     <MemoryRouter>
@@ -255,5 +255,14 @@ describe("form-specific evolution selection", () => {
   it("still renders a transition when no evolution details are provided", () => {
     renderChain("source", "source", node("source", [], [node("target")]));
     expect(screen.getByText("target")).toBeTruthy();
+  });
+
+  it("renders each promoted root when the original ancestor is unavailable", () => {
+    const roots = [node("hitmonlee"), node("hitmonchan")];
+    mocks.chain.mockReturnValue({ data: { roots }, error: null });
+    mocks.pokemon.mockReturnValue({ pokemonForm: { name: "hitmonlee" }, pokemonSpecies: { name: "hitmonlee" } });
+    render(<MemoryRouter><EvolutionChain slug="hitmonlee" /></MemoryRouter>);
+    expect(screen.getByText("hitmonlee")).toBeTruthy();
+    expect(screen.getByText("hitmonchan")).toBeTruthy();
   });
 });
